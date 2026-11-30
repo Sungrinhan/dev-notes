@@ -9,8 +9,8 @@
 <meta name="description" content="온라인 서점에 쿠폰 할인을 추가하는 예제로 레이어드, 모듈러 모놀리스, 마이크로커널의 분할 기준과 변경 범위, 트레이드오프를 비교한 학습 노트입니다.">
 <link rel="canonical" href="https://sungrinhan.github.io/dev-notes/posts/monolith-architecture-styles/">
 <meta name="author" content="HanSungLin">
-<meta name="blog-source-sha256" content="f9d9fe7e1b85f09e27be42172b67dd64215a496d2f4a7359f2ebccc806cd783a">
-<meta name="blog-body-sha256" content="afc68c4f39646e7745286a58b8185825c50d71e2d098704beed1687851fa456c">
+<meta name="blog-source-sha256" content="88748ebdd5acda729d3209bd8d7adb4623abcbb902e8f0b076067c37e49d81ab">
+<meta name="blog-body-sha256" content="57d3aef8617e72f177857f06bfb914430d0ec6afc614472e40466fb4b2bd659d">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:title" content="레이어드 vs 모듈러 모놀리스 vs 마이크로커널: 쿠폰 기능 하나로 비교하기">
@@ -27,7 +27,7 @@
 <meta name="twitter:title" content="레이어드 vs 모듈러 모놀리스 vs 마이크로커널: 쿠폰 기능 하나로 비교하기">
 <meta name="twitter:description" content="온라인 서점에 쿠폰 할인을 추가하는 예제로 레이어드, 모듈러 모놀리스, 마이크로커널의 분할 기준과 변경 범위, 트레이드오프를 비교한 학습 노트입니다.">
 <meta name="twitter:image" content="https://sungrinhan.github.io/dev-notes/posts/monolith-architecture-styles/hero.webp">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "레이어드 vs 모듈러 모놀리스 vs 마이크로커널: 쿠폰 기능 하나로 비교하기", "description": "온라인 서점에 쿠폰 할인을 추가하는 예제로 레이어드, 모듈러 모놀리스, 마이크로커널의 분할 기준과 변경 범위, 트레이드오프를 비교한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/monolith-architecture-styles/hero.webp", "datePublished": "2026-11-25", "dateModified": "2026-11-25", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 1658, "keywords": "소프트웨어 아키텍처, 모놀리식, 레이어드 아키텍처, 모듈러 모놀리스, 마이크로커널", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/monolith-architecture-styles/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "레이어드 vs 모듈러 모놀리스 vs 마이크로커널: 쿠폰 기능 하나로 비교하기", "description": "온라인 서점에 쿠폰 할인을 추가하는 예제로 레이어드, 모듈러 모놀리스, 마이크로커널의 분할 기준과 변경 범위, 트레이드오프를 비교한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/monolith-architecture-styles/hero.webp", "datePublished": "2026-11-25", "dateModified": "2026-11-25", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 1667, "keywords": "소프트웨어 아키텍처, 모놀리식, 레이어드 아키텍처, 모듈러 모놀리스, 마이크로커널", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/monolith-architecture-styles/"}}</script>
 <style>
 :root{--bg:#fafaf9;--surface:#fff;--text:#1c1917;--muted:#57534e;--soft:#78716c;--accent:#0f766e;--accent-soft:#ccfbf1;--accent-deep:#115e59;--border:#e7e5e4;--code-bg:#f5f5f4;--warn:#b91c1c;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04)}
 @media (prefers-color-scheme:dark){:root{--bg:#18181b;--surface:#27272a;--text:#fafafa;--muted:#a1a1aa;--soft:#92929c;--accent:#2dd4bf;--accent-soft:#134e4a;--accent-deep:#99f6e4;--border:#3f3f46;--code-bg:#1f1f23;--warn:#fca5a5;--shadow:0 1px 3px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.3)}}
@@ -35,6 +35,9 @@
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.65;margin:0;font-size:17px;-webkit-font-smoothing:antialiased}
 article{max-width:740px;margin:0 auto;padding:3rem 1.5rem 5rem}
+:lang(ko){word-break:keep-all;overflow-wrap:break-word}
+:lang(ko) .kicker{letter-spacing:.02em}
+h1,h2,h3,.dek{text-wrap:balance}
 .kicker{font-family:ui-monospace,"SF Mono",Monaco,monospace;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 .85rem;font-weight:600}
 h1{font-size:clamp(2rem,5vw,2.85rem);line-height:1.12;letter-spacing:-.025em;margin:0 0 1.1rem;font-weight:800}
 .dek{color:var(--muted);font-size:clamp(1.05rem,2.5vw,1.2rem);line-height:1.5;margin:0 0 1.75rem;max-width:60ch}
@@ -80,7 +83,7 @@ th{background:var(--code-bg);font-weight:700}
 <p class="kicker">아키텍처 스타일 시리즈 1편</p>
 <h1>레이어드 vs 모듈러 모놀리스 vs 마이크로커널: 쿠폰 기능 하나로 비교하기</h1>
 <p class="dek">온라인 서점에 쿠폰 할인을 추가하는 예제로 레이어드, 모듈러 모놀리스, 마이크로커널의 분할 기준과 변경 범위, 트레이드오프를 비교한 학습 노트입니다.</p>
-<p class="byline"><strong>By HanSungLin</strong> &middot; 2026-11-25 &middot; 8 min read &middot; 1658 words</p>
+<p class="byline"><strong>By HanSungLin</strong> &middot; 2026-11-25 &middot; 8 min read &middot; 1667 words</p>
 </header>
 <figure class="hero"><img src="hero.webp" alt="쿠폰 하나로 비교한 모놀리식 세 가지 구조: 레이어드는 3곳, 모듈러 모놀리스는 2곳, 마이크로커널은 1곳을 고친다는 도식" width="1200" height="630" fetchpriority="high"></figure>
 <!--bs-body:start--><p>같은 기능을 만들어도 코드를 어떤 기준으로 나눴느냐에 따라 고칠 파일 수가 달라진다. 수강 중인 온라인 소프트웨어 아키텍처 강의에서 이번 수업은 작은 온라인 서점에 쿠폰 할인을 붙이는 예제 하나로 레이어드, 모듈러 모놀리스, 마이크로커널을 비교했다. 강의 예제 기준으로 쿠폰을 넣을 때 레이어드는 3개 파일, 모듈러 모놀리스는 2곳(새 쿠폰 모듈과 주문 모듈의 호출부), 마이크로커널은 플러그인 파일 1개를 고쳤다. 이 글은 그 숫자가 왜 그렇게 나오는지, 그리고 숫자가 작다고 늘 좋은 건 아니라는 점을 정리한 학습 노트다.</p>
@@ -277,6 +280,7 @@ export function find(code: string) {
 <li>레이어드 vs 모듈러 모놀리스 vs 마이크로커널: 쿠폰 기능 하나로 비교하기 (이 글)</li>
 <li><a href="https://sungrinhan.github.io/dev-notes/posts/distributed-architecture-tail-latency/">분산 아키텍처 5가지 스타일과 꼬리 지연</a></li>
 <li><a href="https://sungrinhan.github.io/dev-notes/posts/architecture-quantum-granularity/">아키텍처 퀀텀과 서비스 입도: 유니온 파인드로 퀀텀 세기</a></li>
+<li><a href="https://sungrinhan.github.io/dev-notes/posts/microservices-independent-deployment/">마이크로서비스와 독립 배포: 카탈로그를 다시 배포하는 동안 주문은 멈출까</a></li>
 </ol>
 <hr>
 <p><strong>글쓴이 HanSungLin</strong> · TypeScript·Node.js 백엔드 개발자입니다. 여러 오픈마켓과 상품·주문을 연동하는 서비스를 운영하며, 레이어드 구조의 웹 서버와 큐 기반 워커로 이뤄진 시스템을 다룹니다. 실무에서 마주친 설계 문제를 이해하려고 소프트웨어 아키텍처를 공부하며 기록합니다. 편집 원칙은 <a href="https://sungrinhan.github.io/dev-notes/about/">소개 페이지</a>에 있고, 틀린 내용은 <a href="https://github.com/Sungrinhan/dev-notes/issues">GitHub 이슈</a>로 알려 주세요. 다른 글은 <a href="https://sungrinhan.github.io/dev-notes/">dev-notes 글 목록</a>에서 볼 수 있습니다. 이 글은 온라인 강의를 들으며 정리한 노트이고, 개념의 원 출처는 본문에 링크한 책과 글입니다.</p><!--bs-body:end-->
