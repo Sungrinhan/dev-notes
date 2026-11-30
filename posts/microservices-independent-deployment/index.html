@@ -9,8 +9,8 @@
 <meta name="description" content="모놀리스의 배포와 확장 한계에서 출발해 마이크로서비스의 정의와 아홉 가지 특징, 독립 배포와 콘웨이 법칙을 정리하고, 카탈로그를 다시 배포하는 동안 주문 요청이 어떻게 되는지 TypeScript 프로세스 실험으로 확인한 학습 노트입니다.">
 <link rel="canonical" href="https://sungrinhan.github.io/dev-notes/posts/microservices-independent-deployment/">
 <meta name="author" content="HanSungLin">
-<meta name="blog-source-sha256" content="dcaa01c41ec06ab93d03881ca9adc2fcc2235bf1b8895090d742bf60b0a5ea42">
-<meta name="blog-body-sha256" content="8b232dc8e2755bfefb991d2c1bddba316e6095df4b324569964e47dc9efc88e4">
+<meta name="blog-source-sha256" content="80f8d5dd9fef65277cbc0be934631aaf6456534cb9825753b21ae0e8d766addd">
+<meta name="blog-body-sha256" content="e7efa3827762a5dcdfddde79da123e876153a67f44472452fe0c72b026798311">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:title" content="마이크로서비스와 독립 배포: 카탈로그를 다시 배포하는 동안 주문은 멈출까">
@@ -27,7 +27,7 @@
 <meta name="twitter:title" content="마이크로서비스와 독립 배포: 카탈로그를 다시 배포하는 동안 주문은 멈출까">
 <meta name="twitter:description" content="모놀리스의 배포와 확장 한계에서 출발해 마이크로서비스의 정의와 아홉 가지 특징, 독립 배포와 콘웨이 법칙을 정리하고, 카탈로그를 다시 배포하는 동안 주문 요청이 어떻게 되는지 TypeScript 프로세스 실험으로 확인한 학습 노트입니다.">
 <meta name="twitter:image" content="https://sungrinhan.github.io/dev-notes/posts/microservices-independent-deployment/hero.webp">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "마이크로서비스와 독립 배포: 카탈로그를 다시 배포하는 동안 주문은 멈출까", "description": "모놀리스의 배포와 확장 한계에서 출발해 마이크로서비스의 정의와 아홉 가지 특징, 독립 배포와 콘웨이 법칙을 정리하고, 카탈로그를 다시 배포하는 동안 주문 요청이 어떻게 되는지 TypeScript 프로세스 실험으로 확인한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/microservices-independent-deployment/hero.webp", "datePublished": "2026-11-27", "dateModified": "2026-11-27", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 2170, "keywords": "소프트웨어 아키텍처, 마이크로서비스, 독립 배포, 콘웨이 법칙, 장애 대응", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/microservices-independent-deployment/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "마이크로서비스와 독립 배포: 카탈로그를 다시 배포하는 동안 주문은 멈출까", "description": "모놀리스의 배포와 확장 한계에서 출발해 마이크로서비스의 정의와 아홉 가지 특징, 독립 배포와 콘웨이 법칙을 정리하고, 카탈로그를 다시 배포하는 동안 주문 요청이 어떻게 되는지 TypeScript 프로세스 실험으로 확인한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/microservices-independent-deployment/hero.webp", "datePublished": "2026-11-27", "dateModified": "2026-11-27", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 2441, "keywords": "소프트웨어 아키텍처, 마이크로서비스, 독립 배포, 콘웨이 법칙, 장애 대응", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/microservices-independent-deployment/"}}</script>
 <style>
 :root{--bg:#fafaf9;--surface:#fff;--text:#1c1917;--muted:#57534e;--soft:#78716c;--accent:#0f766e;--accent-soft:#ccfbf1;--accent-deep:#115e59;--border:#e7e5e4;--code-bg:#f5f5f4;--warn:#b91c1c;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04)}
 @media (prefers-color-scheme:dark){:root{--bg:#18181b;--surface:#27272a;--text:#fafafa;--muted:#a1a1aa;--soft:#92929c;--accent:#2dd4bf;--accent-soft:#134e4a;--accent-deep:#99f6e4;--border:#3f3f46;--code-bg:#1f1f23;--warn:#fca5a5;--shadow:0 1px 3px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.3)}}
@@ -64,6 +64,11 @@ svg{max-width:100%;height:auto}
 figure{margin:0 0 1.75rem}
 figure svg{display:block;margin:0 auto}
 figcaption{color:var(--muted);font-size:.875rem;margin-top:.5rem}
+details{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.85rem 1.1rem;margin:0 0 .9rem;box-shadow:var(--shadow)}
+summary{cursor:pointer;font-weight:600;line-height:1.5}
+summary:hover{color:var(--accent-deep)}
+details[open]>summary{margin-bottom:.75rem;padding-bottom:.75rem;border-bottom:1px dashed var(--border)}
+details>:last-child{margin-bottom:0}
 .chart-muted{fill:#4b5563}
 @media (prefers-color-scheme:dark){.chart-muted{fill:#d1d5db}}
 .table-wrap{max-width:100%;overflow-x:auto;margin:0 0 1.5rem;-webkit-overflow-scrolling:touch}
@@ -83,7 +88,7 @@ th{background:var(--code-bg);font-weight:700}
 <p class="kicker">아키텍처 스타일 시리즈 4편</p>
 <h1>마이크로서비스와 독립 배포: 카탈로그를 다시 배포하는 동안 주문은 멈출까</h1>
 <p class="dek">모놀리스의 배포와 확장 한계에서 출발해 마이크로서비스의 정의와 아홉 가지 특징, 독립 배포와 콘웨이 법칙을 정리하고, 카탈로그를 다시 배포하는 동안 주문 요청이 어떻게 되는지 TypeScript 프로세스 실험으로 확인한 학습 노트입니다.</p>
-<p class="byline"><strong>By HanSungLin</strong> &middot; 2026-11-27 &middot; 10 min read &middot; 2170 words</p>
+<p class="byline"><strong>By HanSungLin</strong> &middot; 2026-11-27 &middot; 12 min read &middot; 2441 words</p>
 </header>
 <figure class="hero"><img src="hero.webp" alt="카탈로그를 다시 배포하는 동안의 주문 요청 성공률: 모놀리스 89%, 타임아웃 없는 MSA 89%, 타임아웃만 둔 MSA 69%, 타임아웃과 마지막 값을 둔 MSA 100%" width="1200" height="630" fetchpriority="high"></figure>
 <!--bs-body:start--><p>서비스를 나누면 카탈로그만 고쳐서 카탈로그만 배포할 수 있다. 그러면 카탈로그를 배포하는 동안 주문은 멀쩡할까? 수강 중인 온라인 소프트웨어 아키텍처 강의의 이번 수업은 모놀리스의 배포와 확장 한계에서 출발해, 마이크로서비스 아키텍처(MSA)의 독립 배포가 이를 어떻게 푸는지 다뤘다. 이 글은 MSA의 정의와 특징, 독립 배포와 콘웨이 법칙을 정리하고, 수업의 파이썬 실습을 TypeScript로 옮겨 카탈로그를 다시 배포하는 동안 주문 요청이 어떻게 되는지 직접 잰 학습 노트다.</p>
@@ -158,6 +163,11 @@ th{background:var(--code-bg);font-weight:700}
 <p>이 법칙을 MSA에 대 보면, 화면 팀, 서버 팀, DB 팀처럼 기술 계층으로 나뉜 조직에서는 계층별 경계가 설계에 그대로 반영되기 쉽다고 읽었다. 그러면 기능 하나를 바꿀 때 여러 팀의 조율이 필요해지고, 서비스를 나눠도 배포 일정이 다시 묶일 수 있다. 그래서 수업은 주문이나 카탈로그 같은 비즈니스 능력 하나를 기획부터 운영까지 한 팀이 맡는 크로스펑셔널 팀 구성을 함께 강조했다. 팀 경계와 서비스 경계를 가깝게 맞추면 다른 팀과 조율하지 않고 배포하기가 쉬워진다. 물론 API 호환성, 데이터 소유권, 배포 자동화도 함께 갖춰져야 한다.</p>
 <h2>TypeScript 실습: 카탈로그를 다시 배포하는 동안 주문은?</h2>
 <p>수업 실습은 카탈로그 서비스와 주문 서비스를 파이썬으로 띄우고, 주문 서비스에 타임아웃과 마지막 응답 값 기억을 더해 카탈로그가 잠시 끊겨도 주문이 멈추지 않는 것을 보여 줬다. 이 글에서는 같은 구조를 TypeScript로 옮기되, 효과를 숫자로 비교하려고 모놀리스와 MSA 세 가지 구성을 같은 조건에서 돌렸다. 외부 라이브러리 없이 Node.js의 <code>node:http</code>와 <code>child_process</code>로 실제 프로세스를 띄웠고, 2026년 11월 27일 Node.js 24에서 실행했다.</p>
+<figure>
+<img src="img/comic-deploy.webp" width="560" height="1494" loading="lazy" decoding="async" alt="4컷 만화. 1컷, 카탈로그만 다시 배포: 카탈로그가 &#x27;새 가격 넣으러 잠깐 다녀올게!&#x27;라고 하자 주문이 &#x27;응, 금방 와. 나는 계속 일할게.&#x27;라고 답한다. 기존 카탈로그 종료, 0.5초 뒤 새 버전 기동, 1.5초 준비. 2컷, 서비스 간 타임아웃 없음: 손님이 &#x27;주문할게요&#x27;라고 하고, 주문은 준비 중인 카탈로그에게 &#x27;가격 알려줘… 올 때까지 기다릴게&#x27;라고 한다. 포트가 닫힌 동안엔 실패, 준비 중엔 손님도 같이 대기, 성공 89.3%. 3컷, 타임아웃 300ms: 주문이 &#x27;300ms 지났다. 실패로 끊을게!&#x27;라고 하고 손님은 &#x27;503이요?!&#x27;라고 놀란다. 빨리 끊어서 오래 기다리진 않지만 성공 69.0%. 4컷, 타임아웃과 마지막으로 받은 가격: 주문이 &#x27;일단 이 값으로!&#x27;라고 하고, 주문과 준비 중인 카탈로그 사이에 &#x27;메모 마지막 값 15,000원&#x27; 쪽지가 있다. 손님은 &#x27;주문 완료!&#x27;라고 한다. 성공 100%, 대신 93건은 새 가격 16,000원이 아닌 예전 가격.">
+<figcaption>아래 실험을 네 컷으로 미리 보기. 숫자는 5회 실행의 중앙값이다.</figcaption>
+</figure>
+
 <h3>실험 설정</h3>
 <ul>
 <li><strong>서비스</strong>: 카탈로그는 상품 하나의 가격을 돌려준다. 주문은 카탈로그를 HTTP로 호출해 가격을 받고 주문 접수 응답을 돌려준다. 주문 저장이나 결제는 흉내 내지 않았으므로, 이 실험의 "성공"은 주문 접수 응답(HTTP 200, <code>ok: true</code>)을 받았다는 뜻이다. 비교 대상인 모놀리스는 가격 조회가 같은 프로세스 안의 함수 호출이다.</li>
@@ -282,6 +292,28 @@ MSA, 타임아웃 300ms + 마지막 값: 마지막 값 94건 1990~3844ms
 <p>정답은 없다. 상대 서비스의 평소 응답 시간보다는 충분히 길어야 정상 요청을 끊지 않고, 내 서비스가 사용자에게 약속한 응답 시간보다는 짧아야 의미가 있다. 실험의 카탈로그는 평소 몇 ms 안에 응답해서 300ms면 정상 요청을 끊지 않았다. 대신 준비 중인 카탈로그를 기다렸다면 성공했을 요청은 끊었다.</p>
 <h3>마지막 값을 기억하는 건 캐시와 무엇이 다른가요?</h3>
 <p>넓게 보면 캐시의 한 형태다. 다만 평소에는 캐시한 값을 쓰지 않고 매번 카탈로그를 부르며, 호출이 실패했을 때만 캐시한 마지막 값을 꺼내 쓴다. 평소에도 캐시를 먼저 읽어 호출을 줄이는 방식과 달리, 오류가 났을 때만 오래된 값을 허용하는 대체 값(fallback)으로 쓴 것이다.</p>
+<h2>스스로 점검</h2>
+<p>답을 먼저 떠올려 본 뒤 펼쳐 보자.</p>
+<details>
+<summary>1. 카탈로그만 따로 배포했는데, 서비스 간 타임아웃이 없는 MSA의 주문 성공률은 왜 모놀리스와 같았을까?</summary>
+<p>주문이 매 요청마다 카탈로그를 동기로 부르고 응답이 올 때까지 기다렸기 때문이다. 카탈로그 포트가 닫힌 동안의 주문은 실패했고, 준비 중인 동안의 주문은 같이 기다렸다. 서비스는 둘로 나뉘었지만 동기 호출이 두 서비스를 한 퀀텀으로 묶어, 앱 전체를 배포한 모놀리스와 같은 89.3%가 나왔다.</p>
+</details>
+
+<details>
+<summary>2. 타임아웃 300ms를 넣자 성공률이 89.3%에서 69.0%로 떨어졌다. 그렇다면 타임아웃은 빼는 게 나을까?</summary>
+<p>그렇지 않다. 이 실험에서 타임아웃은 준비 중인 카탈로그를 기다렸다면 성공했을 요청 61건을 300ms에서 끊어 실패로 바꿨고, 그래서 성공률이 떨어졌다. 그래도 타임아웃은 주문 서비스가 응답 없는 상대를 상한 없이 기다리며 요청을 쌓아 두지 않게 해 준다. 타임아웃은 끊긴 뒤 무엇을 돌려줄지(대체 값)와 함께 설계해야 성공률까지 지킨다. 다만 이 순서는 준비 중인 서버가 응답을 미룬다는 실험 가정에 기댄다.</p>
+</details>
+
+<details>
+<summary>3. 타임아웃에 마지막 값을 더해 성공률 100%를 얻었다. 무엇을 내주었나?</summary>
+<p>가격의 신선도다. 300건 중 93건 안팎이 새 가격 16,000원이 아니라 마지막으로 받은 15,000원으로 응답받았다. 이 중 포트가 닫혀 있던 동안의 요청은 어차피 새 가격을 받을 수 없었지만, 준비 중에 300ms에서 끊긴 요청은 기다렸다면 16,000원을 받을 수 있었다. 이 실험의 마지막 값에는 만료 시간도 없다. 가격처럼 돈이 걸린 값이라면 얼마나 오래된 값까지 허용할지, 그 뒤에는 주문을 막을지를 사업 담당자와 함께 정해야 한다.</p>
+</details>
+
+<details>
+<summary>4. 마지막 값 구성에서는 주문과 카탈로그가 서로 다른 퀀텀이 되었을까?</summary>
+<p>아니다. 정상일 때도 주문은 매 요청마다 카탈로그를 동기로 부르고 최대 300ms를 기다린다. 바뀐 것은 카탈로그가 실패했을 때 장애가 번지는 범위다. 퀀텀까지 나누려면 주문이 가격 사본을 따로 갖고 비동기로 갱신하는 식으로 정상 경로의 동기 호출을 없애야 한다.</p>
+</details>
+
 <h2>정리: 나누는 것만으로는 독립적이지 않다</h2>
 <p>MSA는 모놀리스의 배포와 확장 한계를 서비스 단위의 독립 배포로 푼다. 하지만 서비스를 나눈 것만으로는 주문이 카탈로그 배포의 영향에서 벗어나지 못했다. 실험에서 주문이 카탈로그를 동기로 기다리자, 카탈로그만 배포해도 주문 요청 성공률은 모놀리스와 같았다. 타임아웃은 느린 실패를 빠른 실패로 바꿨고, 마지막 값까지 더해서야 모든 요청이 응답을 받았다. 그 대가로 가격의 신선도를 양보했고, 동기 결합 자체는 그대로 남았다.</p>
 <p>서비스 경계는 기술만으로 정해지지 않는다. 콘웨이 법칙대로 팀의 소통 구조가 경계를 닮게 만들고, 장애 대응과 운영 비용이 경계의 값을 정한다. 서비스를 나눌지보다, 나눈 뒤 상대가 실패했을 때 무엇을 포기할지를 먼저 묻게 된 수업이었다.</p>
