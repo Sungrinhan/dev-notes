@@ -9,8 +9,8 @@
 <meta name="description" content="서비스 기반, 이벤트 드리븐, 스페이스 기반, 오케스트레이션 SOA, 마이크로서비스의 장단점을 비교하고, TypeScript 시뮬레이션으로 서비스 수에 따라 p99 꼬리 지연이 커지는 과정을 확인한 학습 노트입니다.">
 <link rel="canonical" href="https://sungrinhan.github.io/dev-notes/posts/distributed-architecture-tail-latency/">
 <meta name="author" content="HanSungLin">
-<meta name="blog-source-sha256" content="d523f736732cbb61beb447bdd1cf01f7d2202d4eb8ed37c928837bf99c286c39">
-<meta name="blog-body-sha256" content="ab563e034682b894243aaacb8e9cdfcff2e025d357b39a1faf61cd8ace1f64a3">
+<meta name="blog-source-sha256" content="5eeacfb714ff9527e9027266ab5c8e8c9896a46561f853c990a3cc00d9f6fd4d">
+<meta name="blog-body-sha256" content="6223cc71dda0af61018aec2b4a94b17dbf4d2dcfba6a7cd803bb1453977f09d1">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:title" content="분산 아키텍처 5가지 스타일과 꼬리 지연: p99로 본 서비스 분리의 비용">
@@ -28,7 +28,7 @@
 <meta name="twitter:title" content="분산 아키텍처 5가지 스타일과 꼬리 지연: p99로 본 서비스 분리의 비용">
 <meta name="twitter:description" content="서비스 기반, 이벤트 드리븐, 스페이스 기반, 오케스트레이션 SOA, 마이크로서비스의 장단점을 비교하고, TypeScript 시뮬레이션으로 서비스 수에 따라 p99 꼬리 지연이 커지는 과정을 확인한 학습 노트입니다.">
 <meta name="twitter:image" content="https://sungrinhan.github.io/dev-notes/posts/distributed-architecture-tail-latency/hero.webp">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "분산 아키텍처 5가지 스타일과 꼬리 지연: p99로 본 서비스 분리의 비용", "description": "서비스 기반, 이벤트 드리븐, 스페이스 기반, 오케스트레이션 SOA, 마이크로서비스의 장단점을 비교하고, TypeScript 시뮬레이션으로 서비스 수에 따라 p99 꼬리 지연이 커지는 과정을 확인한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/distributed-architecture-tail-latency/hero.webp", "datePublished": "2026-11-25", "dateModified": "2026-11-30", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 2364, "keywords": "소프트웨어 아키텍처, 분산 아키텍처, 마이크로서비스, 꼬리 지연, p99", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/distributed-architecture-tail-latency/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "분산 아키텍처 5가지 스타일과 꼬리 지연: p99로 본 서비스 분리의 비용", "description": "서비스 기반, 이벤트 드리븐, 스페이스 기반, 오케스트레이션 SOA, 마이크로서비스의 장단점을 비교하고, TypeScript 시뮬레이션으로 서비스 수에 따라 p99 꼬리 지연이 커지는 과정을 확인한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/distributed-architecture-tail-latency/hero.webp", "datePublished": "2026-11-25", "dateModified": "2026-11-30", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 2370, "keywords": "소프트웨어 아키텍처, 분산 아키텍처, 마이크로서비스, 꼬리 지연, p99", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/distributed-architecture-tail-latency/"}}</script>
 <style>
 :root{--bg:#fafaf9;--surface:#fff;--text:#1c1917;--muted:#57534e;--soft:#78716c;--accent:#0f766e;--accent-soft:#ccfbf1;--accent-deep:#115e59;--border:#e7e5e4;--code-bg:#f5f5f4;--warn:#b91c1c;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04)}
 @media (prefers-color-scheme:dark){:root{--bg:#18181b;--surface:#27272a;--text:#fafafa;--muted:#a1a1aa;--soft:#92929c;--accent:#2dd4bf;--accent-soft:#134e4a;--accent-deep:#99f6e4;--border:#3f3f46;--code-bg:#1f1f23;--warn:#fca5a5;--shadow:0 1px 3px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.3)}}
@@ -434,6 +434,7 @@ function callWithRetry(timeout = 50): [number, number] {
 <li>분산 아키텍처 5가지 스타일과 꼬리 지연 (이 글)</li>
 <li><a href="https://sungrinhan.github.io/dev-notes/posts/architecture-quantum-granularity/">아키텍처 퀀텀과 서비스 입도: 유니온 파인드로 퀀텀 세기</a></li>
 <li><a href="https://sungrinhan.github.io/dev-notes/posts/microservices-independent-deployment/">마이크로서비스와 독립 배포: 카탈로그를 다시 배포하는 동안 주문은 멈출까</a></li>
+<li><a href="https://sungrinhan.github.io/dev-notes/posts/bounded-context-aggregate/">바운디드 컨텍스트와 애그리거트로 서비스 경계 정하기</a></li>
 </ol>
 <hr>
 <p><strong>글쓴이 HanSungLin</strong> · TypeScript·Node.js 백엔드 개발자입니다. 여러 오픈마켓과 상품·주문을 연동하는 서비스를 운영하며, 레이어드 구조의 웹 서버와 큐 기반 워커로 이뤄진 시스템을 다룹니다. 실무에서 마주친 설계 문제를 이해하려고 소프트웨어 아키텍처를 공부하며 기록합니다. 편집 원칙은 <a href="https://sungrinhan.github.io/dev-notes/about/">소개 페이지</a>에 있고, 틀린 내용은 <a href="https://github.com/Sungrinhan/dev-notes/issues">GitHub 이슈</a>로 알려 주세요. 다른 글은 <a href="https://sungrinhan.github.io/dev-notes/">dev-notes 글 목록</a>에서 볼 수 있습니다. 이 글은 온라인 강의를 들으며 정리한 노트이고, 시뮬레이션 수치는 직접 실행한 결과입니다.</p><!--bs-body:end-->
