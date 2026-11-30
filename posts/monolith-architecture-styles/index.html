@@ -9,8 +9,8 @@
 <meta name="description" content="온라인 서점에 쿠폰 할인을 추가하는 예제로 레이어드, 모듈러 모놀리스, 마이크로커널의 분할 기준과 변경 범위, 트레이드오프를 비교한 학습 노트입니다.">
 <link rel="canonical" href="https://sungrinhan.github.io/dev-notes/posts/monolith-architecture-styles/">
 <meta name="author" content="HanSungLin">
-<meta name="blog-source-sha256" content="88748ebdd5acda729d3209bd8d7adb4623abcbb902e8f0b076067c37e49d81ab">
-<meta name="blog-body-sha256" content="57d3aef8617e72f177857f06bfb914430d0ec6afc614472e40466fb4b2bd659d">
+<meta name="blog-source-sha256" content="16d76bebcf0ce96d4a7d4ebc45031402bb7747c427f74b4b31d0f4453b690c23">
+<meta name="blog-body-sha256" content="735161c7100a633c1e5546b26e7a78e3b1dfd738f6c6749d63fbd74b998ea960">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:title" content="레이어드 vs 모듈러 모놀리스 vs 마이크로커널: 쿠폰 기능 하나로 비교하기">
@@ -22,12 +22,13 @@
 <meta property="og:image:alt" content="쿠폰 하나로 비교한 모놀리식 세 가지 구조: 레이어드는 3곳, 모듈러 모놀리스는 2곳, 마이크로커널은 1곳을 고친다는 도식">
 <meta property="og:site_name" content="dev-notes">
 <meta property="article:published_time" content="2026-11-25">
+<meta property="article:modified_time" content="2026-11-30">
 <meta property="article:author" content="HanSungLin">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="레이어드 vs 모듈러 모놀리스 vs 마이크로커널: 쿠폰 기능 하나로 비교하기">
 <meta name="twitter:description" content="온라인 서점에 쿠폰 할인을 추가하는 예제로 레이어드, 모듈러 모놀리스, 마이크로커널의 분할 기준과 변경 범위, 트레이드오프를 비교한 학습 노트입니다.">
 <meta name="twitter:image" content="https://sungrinhan.github.io/dev-notes/posts/monolith-architecture-styles/hero.webp">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "레이어드 vs 모듈러 모놀리스 vs 마이크로커널: 쿠폰 기능 하나로 비교하기", "description": "온라인 서점에 쿠폰 할인을 추가하는 예제로 레이어드, 모듈러 모놀리스, 마이크로커널의 분할 기준과 변경 범위, 트레이드오프를 비교한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/monolith-architecture-styles/hero.webp", "datePublished": "2026-11-25", "dateModified": "2026-11-25", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 1667, "keywords": "소프트웨어 아키텍처, 모놀리식, 레이어드 아키텍처, 모듈러 모놀리스, 마이크로커널", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/monolith-architecture-styles/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "레이어드 vs 모듈러 모놀리스 vs 마이크로커널: 쿠폰 기능 하나로 비교하기", "description": "온라인 서점에 쿠폰 할인을 추가하는 예제로 레이어드, 모듈러 모놀리스, 마이크로커널의 분할 기준과 변경 범위, 트레이드오프를 비교한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/monolith-architecture-styles/hero.webp", "datePublished": "2026-11-25", "dateModified": "2026-11-30", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 1933, "keywords": "소프트웨어 아키텍처, 모놀리식, 레이어드 아키텍처, 모듈러 모놀리스, 마이크로커널", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/monolith-architecture-styles/"}}</script>
 <style>
 :root{--bg:#fafaf9;--surface:#fff;--text:#1c1917;--muted:#57534e;--soft:#78716c;--accent:#0f766e;--accent-soft:#ccfbf1;--accent-deep:#115e59;--border:#e7e5e4;--code-bg:#f5f5f4;--warn:#b91c1c;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04)}
 @media (prefers-color-scheme:dark){:root{--bg:#18181b;--surface:#27272a;--text:#fafafa;--muted:#a1a1aa;--soft:#92929c;--accent:#2dd4bf;--accent-soft:#134e4a;--accent-deep:#99f6e4;--border:#3f3f46;--code-bg:#1f1f23;--warn:#fca5a5;--shadow:0 1px 3px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.3)}}
@@ -88,7 +89,8 @@ th{background:var(--code-bg);font-weight:700}
 <p class="kicker">아키텍처 스타일 시리즈 1편</p>
 <h1>레이어드 vs 모듈러 모놀리스 vs 마이크로커널: 쿠폰 기능 하나로 비교하기</h1>
 <p class="dek">온라인 서점에 쿠폰 할인을 추가하는 예제로 레이어드, 모듈러 모놀리스, 마이크로커널의 분할 기준과 변경 범위, 트레이드오프를 비교한 학습 노트입니다.</p>
-<p class="byline"><strong>By HanSungLin</strong> &middot; 2026-11-25 &middot; 8 min read &middot; 1667 words</p>
+<p class="byline"><strong>HanSungLin</strong> &middot; 2026-11-25 &middot; 읽는 데 9분</p>
+<p class="updated">수정 <time class="updated" itemprop="dateModified" datetime="2026-11-30">2026-11-30</time></p>
 </header>
 <figure class="hero"><img src="hero.webp" alt="쿠폰 하나로 비교한 모놀리식 세 가지 구조: 레이어드는 3곳, 모듈러 모놀리스는 2곳, 마이크로커널은 1곳을 고친다는 도식" width="1200" height="630" fetchpriority="high"></figure>
 <!--bs-body:start--><p>같은 기능을 만들어도 코드를 어떤 기준으로 나눴느냐에 따라 고칠 파일 수가 달라진다. 수강 중인 온라인 소프트웨어 아키텍처 강의에서 이번 수업은 작은 온라인 서점에 쿠폰 할인을 붙이는 예제 하나로 레이어드, 모듈러 모놀리스, 마이크로커널을 비교했다. 강의 예제 기준으로 쿠폰을 넣을 때 레이어드는 3개 파일, 모듈러 모놀리스는 2곳(새 쿠폰 모듈과 주문 모듈의 호출부), 마이크로커널은 플러그인 파일 1개를 고쳤다. 이 글은 그 숫자가 왜 그렇게 나오는지, 그리고 숫자가 작다고 늘 좋은 건 아니라는 점을 정리한 학습 노트다.</p>
@@ -201,7 +203,12 @@ register((order, price) =&gt;
 <li><strong>화면 파일까지 똑같이 세면</strong>: 레이어드 3, 모듈러 모놀리스 3, 마이크로커널 2가 된다. 차이는 줄지만, 쿠폰 규칙이 한곳에 모이느냐 여러 층에 흩어지느냐의 차이는 그대로 남는다.</li>
 </ul>
 <p>실제 프로젝트라면 여기에 테스트와 설정 파일이 더해진다.</p>
-<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
+<figure>
+<img src="img/comic-coupon.webp" width="560" height="1494" loading="lazy" decoding="async" alt="4컷 만화. 컷마다 오른쪽 위에 &#x27;요청: 쿠폰 할인 추가&#x27; 쪽지가 붙어 있다. 1컷, 레이어드: 화면, 서비스, 저장소 세 캐릭터에 모두 &#x27;수정&#x27; 표시가 붙어 있고, 가운데 서비스가 &#x27;기능은 하나인데 셋 다 고쳐야 해&#x27;라고 말한다. 화면, 서비스, 저장소 3개 파일을 고친다. 층마다 한 조각씩. 2컷, 모듈러 모놀리스: &#x27;호출부&#x27; 표시가 붙은 주문이 &#x27;쿠폰 모듈의 공개 함수만 부를게&#x27;라고 하고, &#x27;새 모듈&#x27; 표시가 붙은 쿠폰이 &#x27;쿠폰 규칙은 내 안에 모을게&#x27;라고 한다. 새 쿠폰 모듈과 주문 모듈의 호출부, 2곳. 3컷, 마이크로커널: &#x27;그대로&#x27; 표시가 붙은 코어가 &#x27;누가 끼워졌는지 몰라도 돼&#x27;라고 하고, &#x27;플러그인&#x27; 표시가 붙은 쿠폰이 &#x27;나만 끼우면 끝!&#x27;이라고 한다. 쿠폰 플러그인 1개 파일, 코어는 그대로. 4컷, 바뀌는 것이 다르면: 화면 층이 &#x27;공통 로그는 나 한 곳이면 돼&#x27;라고 웃고, 시무룩한 플러그인 둘이 &#x27;가격이 Money로? 우리 다 고쳐야 해&#x27;라고 한다. 파일 수는 쿠폰이라는 변경에 대한 답일 뿐, 변경이 바뀌면 순위도 바뀐다.">
+<figcaption>아래 표와 비교를 네 컷으로 미리 보기. 수정 범위는 위의 세는 기준을 따른다.</figcaption>
+</figure>
+
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
 <thead>
 <tr>
 <th>스타일</th>
@@ -277,6 +284,28 @@ export function find(code: string) {
 <p>아니다. 단순 조회처럼 로직 없이 통과하는 요청은 어느 정도 생기기 마련이다. 문제는 대부분의 요청이 통과만 할 때다. 그 비율이 높다면 층을 일부 열거나, 레이어드가 이 시스템에 맞는 스타일인지 다시 볼 신호다.</p>
 <h3>마이크로커널의 플러그인 약속은 어떻게 덜 깨지게 하나요?</h3>
 <p>새 정보는 맨 뒤 인자나 <code>order</code> 같은 문맥 객체의 새 필드로 덧붙이면 기존 플러그인이 그대로 동작한다. 깨지는 건 기존 인자의 타입이나 의미를 바꿀 때다. 그래서 약속은 처음부터 작게 잡고, 바꿀 때는 기존 모양을 유지한 채 덧붙이는 방향을 먼저 찾는 편이 낫다.</p>
+<h2>스스로 점검</h2>
+<p>답을 먼저 떠올려 본 뒤 펼쳐 보자.</p>
+<details>
+<summary>1. 쿠폰 할인 하나를 넣는데 레이어드는 왜 3개 파일을 고쳐야 했을까?</summary>
+<p>레이어드는 코드를 기술 역할로 잘라서, 쿠폰이라는 기능 하나가 모든 층을 지나가기 때문이다. 쿠폰 코드를 받을 화면, 할인을 계산할 서비스, 쿠폰을 읽을 저장소를 층마다 한 조각씩 고쳐야 한다. 화면 파일까지 똑같이 세면 모듈러 모놀리스도 3이 되지만, 쿠폰 규칙이 한곳에 모이느냐 여러 층에 흩어지느냐의 차이는 그대로 남는다.</p>
+</details>
+
+<details>
+<summary>2. 쿠폰 대신 모든 화면에 공통 로그를 남기는 변경이 들어오면, 세 스타일 중 어디가 유리할까?</summary>
+<p>레이어드다. 프레젠테이션 층 한 곳만 보면 된다. 도메인별로 나눈 모듈러 모놀리스에서는 모듈마다 손대야 한다. 쿠폰에서는 가장 많은 파일을 고친 스타일이 이 변경에서는 유리해진다. 파일 수는 무엇이 바뀌는가에 대한 답일 뿐이라, 바뀌는 대상이 달라지면 순위도 뒤집힌다.</p>
+</details>
+
+<details>
+<summary>3. 모듈러 모놀리스에서 마감에 쫓긴 누군가가 주문 모듈에서 <code>couponRepository</code>를 바로 import 하려 한다. 무엇이 이를 막아 줄까?</summary>
+<p>한 프로세스 안에서는 다른 모듈의 내부 파일을 import 하는 데 아무 장벽이 없다. 경계가 코드 규율에만 기대고 있으므로, ESLint의 import 제한 규칙 같은 도구로 막아야 한다. Shopify도 컴포넌트 사이의 비공개 코드 호출과 데이터 결합을 추적하는 Wedge를 따로 만들었다. 나는 이 사례를 경계를 지키려면 사람의 다짐보다 도구가 필요하다는 뜻으로 읽었다.</p>
+</details>
+
+<details>
+<summary>4. 마이크로커널의 <code>PriceRule</code>을 바꿔야 한다. (가) 맨 뒤에 회원 등급 인자를 더한다, (나) 가격을 숫자에서 <code>Money</code> 객체로 바꾼다. 어느 쪽이 플러그인을 고치게 만들까?</summary>
+<p>(나)다. <code>price * 0.9</code>처럼 가격을 숫자로 계산하던 모든 플러그인을 함께 고쳐야 한다. TypeScript 컴파일러가 맞지 않게 된 플러그인을 짚어 주지만 고치는 일 자체는 줄지 않는다. (가)는 TypeScript가 인자가 더 적은 함수를 인자가 더 많은 함수 타입에 넣을 수 있게 해 주므로 기존 플러그인을 고치지 않아도 컴파일되고, 코어의 호출부만 바꾸면 된다.</p>
+</details>
+
 <h2>정리</h2>
 <p>세 스타일은 같은 질문에 다르게 답한다. 레이어드는 기술 역할로, 모듈러 모놀리스는 업무 영역으로, 마이크로커널은 코어와 확장으로 시스템을 자른다. 쿠폰 예제에서 수정 범위가 3개 파일, 2곳, 1개 파일로 줄었지만, 그건 쿠폰이라는 변경에 대한 답이다. 다른 변경을 놓으면 순위가 바뀐다. 그래서 아키텍처 스타일은 정답 하나를 고르는 일이 아니라 프로젝트의 품질 요구사항과 상황에 맞춰 트레이드오프를 고르는 일이다.</p>
 <p>다음 편에서는 배포 단위를 여러 개로 나누는 분산 아키텍처 다섯 가지와, 서비스를 여러 번 거칠수록 꼬리 지연이 커지는 이유를 TypeScript 시뮬레이션으로 확인한다.</p>
@@ -289,7 +318,7 @@ export function find(code: string) {
 </ol>
 <hr>
 <p><strong>글쓴이 HanSungLin</strong> · TypeScript·Node.js 백엔드 개발자입니다. 여러 오픈마켓과 상품·주문을 연동하는 서비스를 운영하며, 레이어드 구조의 웹 서버와 큐 기반 워커로 이뤄진 시스템을 다룹니다. 실무에서 마주친 설계 문제를 이해하려고 소프트웨어 아키텍처를 공부하며 기록합니다. 편집 원칙은 <a href="https://sungrinhan.github.io/dev-notes/about/">소개 페이지</a>에 있고, 틀린 내용은 <a href="https://github.com/Sungrinhan/dev-notes/issues">GitHub 이슈</a>로 알려 주세요. 다른 글은 <a href="https://sungrinhan.github.io/dev-notes/">dev-notes 글 목록</a>에서 볼 수 있습니다. 이 글은 온라인 강의를 들으며 정리한 노트이고, 개념의 원 출처는 본문에 링크한 책과 글입니다.</p><!--bs-body:end-->
-<footer class="post-footer"><span>Published at <a href="https://sungrinhan.github.io" data-bs-generated="1">dev-notes</a></span><span>2026-11-25 &middot; HanSungLin</span></footer>
+<footer class="post-footer"><span><a href="https://sungrinhan.github.io" data-bs-generated="1">dev-notes</a>에 게시</span><span>2026-11-25 &middot; HanSungLin</span></footer>
 </article>
 </body>
 </html>

@@ -9,8 +9,8 @@
 <meta name="description" content="서비스 기반, 이벤트 드리븐, 스페이스 기반, 오케스트레이션 SOA, 마이크로서비스의 장단점을 비교하고, TypeScript 시뮬레이션으로 서비스 수에 따라 p99 꼬리 지연이 커지는 과정을 확인한 학습 노트입니다.">
 <link rel="canonical" href="https://sungrinhan.github.io/dev-notes/posts/distributed-architecture-tail-latency/">
 <meta name="author" content="HanSungLin">
-<meta name="blog-source-sha256" content="f5c9f8a323bd8f57b3d42993902dcf6d22ea8834b884cd313b14781135781ade">
-<meta name="blog-body-sha256" content="6a4f2b2b340f7922f3d16f137d55c9660c72a1a2a641a63af64fe9f7fb363a7a">
+<meta name="blog-source-sha256" content="d523f736732cbb61beb447bdd1cf01f7d2202d4eb8ed37c928837bf99c286c39">
+<meta name="blog-body-sha256" content="ab563e034682b894243aaacb8e9cdfcff2e025d357b39a1faf61cd8ace1f64a3">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:title" content="분산 아키텍처 5가지 스타일과 꼬리 지연: p99로 본 서비스 분리의 비용">
@@ -22,12 +22,13 @@
 <meta property="og:image:alt" content="분산 아키텍처 5가지 스타일과 꼬리 지연: 거친 서비스 수가 1개에서 20개로 늘 때 p99가 18ms에서 579ms로 커지는 막대 도식">
 <meta property="og:site_name" content="dev-notes">
 <meta property="article:published_time" content="2026-11-25">
+<meta property="article:modified_time" content="2026-11-30">
 <meta property="article:author" content="HanSungLin">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="분산 아키텍처 5가지 스타일과 꼬리 지연: p99로 본 서비스 분리의 비용">
 <meta name="twitter:description" content="서비스 기반, 이벤트 드리븐, 스페이스 기반, 오케스트레이션 SOA, 마이크로서비스의 장단점을 비교하고, TypeScript 시뮬레이션으로 서비스 수에 따라 p99 꼬리 지연이 커지는 과정을 확인한 학습 노트입니다.">
 <meta name="twitter:image" content="https://sungrinhan.github.io/dev-notes/posts/distributed-architecture-tail-latency/hero.webp">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "분산 아키텍처 5가지 스타일과 꼬리 지연: p99로 본 서비스 분리의 비용", "description": "서비스 기반, 이벤트 드리븐, 스페이스 기반, 오케스트레이션 SOA, 마이크로서비스의 장단점을 비교하고, TypeScript 시뮬레이션으로 서비스 수에 따라 p99 꼬리 지연이 커지는 과정을 확인한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/distributed-architecture-tail-latency/hero.webp", "datePublished": "2026-11-25", "dateModified": "2026-11-25", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 2053, "keywords": "소프트웨어 아키텍처, 분산 아키텍처, 마이크로서비스, 꼬리 지연, p99", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/distributed-architecture-tail-latency/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "분산 아키텍처 5가지 스타일과 꼬리 지연: p99로 본 서비스 분리의 비용", "description": "서비스 기반, 이벤트 드리븐, 스페이스 기반, 오케스트레이션 SOA, 마이크로서비스의 장단점을 비교하고, TypeScript 시뮬레이션으로 서비스 수에 따라 p99 꼬리 지연이 커지는 과정을 확인한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/distributed-architecture-tail-latency/hero.webp", "datePublished": "2026-11-25", "dateModified": "2026-11-30", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 2364, "keywords": "소프트웨어 아키텍처, 분산 아키텍처, 마이크로서비스, 꼬리 지연, p99", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/distributed-architecture-tail-latency/"}}</script>
 <style>
 :root{--bg:#fafaf9;--surface:#fff;--text:#1c1917;--muted:#57534e;--soft:#78716c;--accent:#0f766e;--accent-soft:#ccfbf1;--accent-deep:#115e59;--border:#e7e5e4;--code-bg:#f5f5f4;--warn:#b91c1c;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04)}
 @media (prefers-color-scheme:dark){:root{--bg:#18181b;--surface:#27272a;--text:#fafafa;--muted:#a1a1aa;--soft:#92929c;--accent:#2dd4bf;--accent-soft:#134e4a;--accent-deep:#99f6e4;--border:#3f3f46;--code-bg:#1f1f23;--warn:#fca5a5;--shadow:0 1px 3px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.3)}}
@@ -88,7 +89,8 @@ th{background:var(--code-bg);font-weight:700}
 <p class="kicker">아키텍처 스타일 시리즈 2편</p>
 <h1>분산 아키텍처 5가지 스타일과 꼬리 지연: p99로 본 서비스 분리의 비용</h1>
 <p class="dek">서비스 기반, 이벤트 드리븐, 스페이스 기반, 오케스트레이션 SOA, 마이크로서비스의 장단점을 비교하고, TypeScript 시뮬레이션으로 서비스 수에 따라 p99 꼬리 지연이 커지는 과정을 확인한 학습 노트입니다.</p>
-<p class="byline"><strong>By HanSungLin</strong> &middot; 2026-11-25 &middot; 10 min read &middot; 2053 words</p>
+<p class="byline"><strong>HanSungLin</strong> &middot; 2026-11-25 &middot; 읽는 데 11분</p>
+<p class="updated">수정 <time class="updated" itemprop="dateModified" datetime="2026-11-30">2026-11-30</time></p>
 </header>
 <figure class="hero"><img src="hero.webp" alt="분산 아키텍처 5가지 스타일과 꼬리 지연: 거친 서비스 수가 1개에서 20개로 늘 때 p99가 18ms에서 579ms로 커지는 막대 도식" width="1200" height="630" fetchpriority="high"></figure>
 <!--bs-body:start--><p>모놀리식 애플리케이션을 여러 서비스로 나누면 내부 함수 호출이 네트워크 요청으로 바뀐다. 그 순간 지연과 실패라는 비용이 생긴다. 수강 중인 온라인 소프트웨어 아키텍처 강의에서 이번 수업은 분산 아키텍처의 다섯 가지 스타일을 비교하고, 서비스를 여러 번 거칠수록 느린 요청이 늘어나는 꼬리 지연을 시뮬레이션으로 확인했다. 수업 실습은 파이썬이었는데, 나는 TypeScript로 옮겨 직접 돌렸다. 그 결과 서비스마다 느린 호출 확률이 1%뿐인데도 10개 서비스를 거치면 요청의 9.6%가 느린 호출을 한 번 이상 만났다. 이 글은 그 결과와 스타일 선택 기준을 정리한 학습 노트다.</p>
@@ -120,7 +122,7 @@ th{background:var(--code-bg);font-weight:700}
 <p>수업에서 강조한 건 앞의 두 가지였다. 네트워크가 늘 성공하고 즉시 응답한다고 가정하면, 서비스 하나의 일시적인 지연이 전체 요청을 붙잡는 상황을 설계 단계에서 놓친다. 뒤에서 볼 꼬리 지연이 바로 두 번째 가정이 깨진 결과다.</p>
 <h2>분산 아키텍처 5가지 스타일 비교</h2>
 <p>마크 리처즈와 닐 포드의 <a href="https://www.oreilly.com/library/view/fundamentals-of-software/9781492043447/">『Fundamentals of Software Architecture』(O'Reilly)</a>(국내판 『소프트웨어 아키텍처 101』)은 분산 스타일을 아래처럼 나눈다. 수업도 같은 분류를 따랐다.</p>
-<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
 <thead>
 <tr>
 <th>스타일</th>
@@ -182,6 +184,11 @@ th{background:var(--code-bg);font-weight:700}
 </ul>
 <h2>TypeScript로 확인한 꼬리 지연</h2>
 <p>꼬리 지연은 지연 분포의 끝부분, 즉 가장 느린 소수 요청이 겪는 지연을 말한다. 보통 p99(100번 중 가장 느린 1번 정도의 지연)로 잰다. 서비스 하나는 대부분 빨라도, 요청이 여러 서비스를 거치면 그중 하나라도 느릴 확률이 쌓인다.</p>
+<figure>
+<img src="img/comic-tail.webp" width="560" height="1494" loading="lazy" decoding="async" alt="4컷 만화. 1컷, 서비스 1개: 손님이 &#x27;주문할게요&#x27;라고 하자 서비스가 &#x27;보통은 10ms!&#x27;라고 답하고, 옆에 &#x27;100번에 1번은 200ms&#x27; 쪽지가 있다. 느린 호출을 만난 요청 0.99%, p99는 아직 빠른 쪽, 17.5ms. 2컷, 서비스 3개: 손님이 서비스 A, B, C를 거치는데 C가 졸고 있고 옆에 200ms 표시가 있다. 손님은 &#x27;왜 이렇게 늦어요?&#x27;라고 묻는다. 느린 호출을 만난 요청 3.06%, 1%를 넘자 p99가 221.3ms로 뛴다. 3컷, 서비스 10개: 작은 서비스 10개가 한 줄로 서 있고 그중 하나가 졸고 있다. 위에 &#x27;평균 119.1ms&#x27; 쪽지와 &#x27;p99 299.2ms&#x27; 표시가 있다. 요청의 9.59%가 느린 호출을 한 번 이상 만난다, 평균만 보면 이 변화를 놓친다. 4컷, 서비스 20개: 작은 서비스 20개 중 둘이 졸고 있고, 손님이 &#x27;또 한 번 걸렸어요…&#x27;라고 한다. 느린 호출을 두 번 이상 만날 확률 약 1.7%, p99가 한 계단 더 뛰어 578.8ms.">
+<figcaption>아래 시뮬레이션을 네 컷으로 미리 보기. 10ms·200ms·100번에 1번은 입력 설정이고, 1.7%는 이론값, 나머지 비율과 지연은 시드 42로 요청 10만 건을 돌린 결과다.</figcaption>
+</figure>
+
 <h3>시뮬레이션 설정</h3>
 <p>수업의 파이썬 예제를 TypeScript로 옮겨 Node.js 24에서 직접 돌렸다. 아래에 핵심 부분만 싣고, 요청 루프와 집계까지 담은 전체 코드는 <a href="https://github.com/Sungrinhan/dev-notes/blob/main/code/tailLatency.ts">tailLatency.ts</a>에 공개했다. 설정은 다음과 같다.</p>
 <ul>
@@ -229,7 +236,7 @@ const totals = Array.from({ length: 100_000 }, () =&gt; request(10)); // 서비�
 const p99 = percentile(totals, 0.99);
 </code></pre>
 <h3>결과: 평균은 고르게, p99는 계단처럼 뛴다</h3>
-<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
 <thead>
 <tr>
 <th>거친 서비스 수</th>
@@ -342,7 +349,7 @@ function callWithRetry(timeout = 50): [number, number] {
   return [timeout + call(), 2]; // 기다린 시간 + 재시도 시간
 }
 </code></pre>
-<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
 <thead>
 <tr>
 <th>거친 서비스 수</th>
@@ -396,6 +403,28 @@ function callWithRetry(timeout = 50): [number, number] {
 <p>사용자가 기다리는 경로에서 비동기로 뺀 호출은 응답 시간에서 빠진다. 다만 지연이 사라지는 건 아니고 뒤로 밀린다. 이벤트 처리가 늦어지면 알림이나 재고 반영이 늦어지고, 순서가 뒤바뀌거나 중복 처리되는 문제를 따로 다뤄야 한다.</p>
 <h3>서비스 기반과 마이크로서비스 중 무엇부터 시작해야 하나요?</h3>
 <p>드라이빙 특성이 독립 배포와 부분 확장이 아니라면 서비스 기반이 부담이 적다. 데이터베이스를 공유하니 트랜잭션과 조회가 단순하다. 특정 도메인만 독립적으로 확장해야 하는 이유가 생기면 그 도메인부터 DB를 분리해 마이크로서비스로 옮기는 식으로 나아갈 수 있다.</p>
+<h2>스스로 점검</h2>
+<p>답을 먼저 떠올려 본 뒤 펼쳐 보자.</p>
+<details>
+<summary>1. 서비스마다 느린 호출 확률이 1%뿐이라면, 서비스 10개를 순서대로 거치는 요청은 얼마나 자주 느린 호출을 만날까?</summary>
+<p>요청이 느린 호출을 한 번도 만나지 않으려면 10번 모두 빨라야 하므로, 한 번 이상 만날 확률은 1 - 0.99^10, 약 9.56%다. 시뮬레이션에서도 9.59%가 나와 이론값과 거의 같았다. 서비스 하나는 1%여도 거치는 단계가 늘면 그 확률이 쌓인다.</p>
+</details>
+
+<details>
+<summary>2. 서비스를 1개에서 3개로 늘리자 p99가 17.5ms에서 221.3ms로 뛰었는데, 3개에서 10개로 늘릴 때는 299.2ms까지만 늘었다. 왜 이렇게 고르지 않을까?</summary>
+<p>p99는 느린 호출을 만날 확률이 1%를 넘는지에 따라 계단처럼 움직이기 때문이다. 서비스 1개일 때는 그 비율이 0.99%로 1%에 못 미쳐 p99가 빠른 쪽에 걸린다. 3개부터는 1%를 넘어 p99가 느린 호출 1번 몫인 200ms대로 올라서고, 5개와 10개에서는 같은 계단 위에서 조금씩만 늘어난다. 20개에서는 두 번 이상 만날 확률이 약 1.7%로 1%를 넘어 578.8ms로 한 계단 더 뛴다.</p>
+</details>
+
+<details>
+<summary>3. 서비스 3개를 거치는 시스템을 평균 지연 대시보드로만 지켜본다면 무엇을 놓칠까?</summary>
+<p>느린 소수 요청이다. 서비스 3개일 때 평균은 35.9ms였지만 p99는 221.3ms로, 요청 100건 중 1건이 평균의 6배 넘게 느렸다. 평균은 서비스 수에 비례해 고르게 늘 뿐이라 p99가 뛰는 변화가 드러나지 않는다. 사용자는 페이지 하나를 보며 요청을 여러 건 보내므로, 그 1%를 한 번이라도 만나는 사용자 비율은 1%보다 높아진다.</p>
+</details>
+
+<details>
+<summary>4. 50ms 뒤 한 번 재시도하자 서비스 10개 기준 p99가 299.2ms에서 160.3ms로 줄었다. 서버 과부하로 느려지는 실제 서비스에서도 같은 효과를 기대해도 될까?</summary>
+<p>그대로 기대하기는 어렵다. 이 시뮬레이션은 재시도가 첫 호출과 무관한 새 호출이라고 가정해서 재시도가 거의 항상 빠르게 끝났다. 과부하처럼 느림이 이어지는 상황이라면 재시도 효과는 이보다 작다. 게다가 재시도로 요청당 호출 수가 약 1% 늘었는데, 느린 원인이 과부하라면 이 추가 호출이 부하를 더 키울 수 있다.</p>
+</details>
+
 <h2>정리: 분산의 범위는 품질 요구사항으로 정한다</h2>
 <p>분산 아키텍처는 확장과 독립성을 주지만, 모든 호출을 실패하고 느려질 수 있는 네트워크 위에 올린다. 다섯 가지 스타일은 이 비용을 각자 다르게 나눠 진다. 그래서 스타일을 고를 때는 드라이빙 특성을 먼저 정하고, 그 특성을 얻으려고 감당할 복잡도가 어디까지인지 따져야 한다. 꼬리 지연 시뮬레이션은 그 복잡도가 숫자로 어떻게 드러나는지 보여 줬다. 서비스 하나하나가 빨라도 거치는 단계가 늘면, 느린 호출을 만날 확률이 1%를 넘는 지점마다 p99가 계단처럼 뛴다.</p>
 <p>결국 분산 자체가 목적이 아니다. 시스템의 품질 요구사항과 감당할 수 있는 복잡도에 맞춰 나눌 범위를 정하는 게 핵심이다. 다음 편인 3편에서는 그 범위를 정하는 도구인 아키텍처 퀀텀과 서비스 입도를 유니온 파인드로 직접 계산해 본다.</p>
@@ -408,7 +437,7 @@ function callWithRetry(timeout = 50): [number, number] {
 </ol>
 <hr>
 <p><strong>글쓴이 HanSungLin</strong> · TypeScript·Node.js 백엔드 개발자입니다. 여러 오픈마켓과 상품·주문을 연동하는 서비스를 운영하며, 레이어드 구조의 웹 서버와 큐 기반 워커로 이뤄진 시스템을 다룹니다. 실무에서 마주친 설계 문제를 이해하려고 소프트웨어 아키텍처를 공부하며 기록합니다. 편집 원칙은 <a href="https://sungrinhan.github.io/dev-notes/about/">소개 페이지</a>에 있고, 틀린 내용은 <a href="https://github.com/Sungrinhan/dev-notes/issues">GitHub 이슈</a>로 알려 주세요. 다른 글은 <a href="https://sungrinhan.github.io/dev-notes/">dev-notes 글 목록</a>에서 볼 수 있습니다. 이 글은 온라인 강의를 들으며 정리한 노트이고, 시뮬레이션 수치는 직접 실행한 결과입니다.</p><!--bs-body:end-->
-<footer class="post-footer"><span>Published at <a href="https://sungrinhan.github.io" data-bs-generated="1">dev-notes</a></span><span>2026-11-25 &middot; HanSungLin</span></footer>
+<footer class="post-footer"><span><a href="https://sungrinhan.github.io" data-bs-generated="1">dev-notes</a>에 게시</span><span>2026-11-25 &middot; HanSungLin</span></footer>
 </article>
 </body>
 </html>

@@ -9,8 +9,8 @@
 <meta name="description" content="서비스를 얼마나 잘게 나눌지 정하는 기준인 아키텍처 퀀텀과 입도를 온라인 서점 사례로 정리하고, TypeScript 유니온 파인드로 퀀텀 수를 계산해 호출 방식과 DB 분리에 따른 변화를 확인한 학습 노트입니다.">
 <link rel="canonical" href="https://sungrinhan.github.io/dev-notes/posts/architecture-quantum-granularity/">
 <meta name="author" content="HanSungLin">
-<meta name="blog-source-sha256" content="e58306f8afda9855c38273fc654a0dc91c834f15342b19b4914dde1d52f649bc">
-<meta name="blog-body-sha256" content="a606c01d5d0b2eef2ef192406b8c639483b779e3cefa7cda3fe5502183c3ea6d">
+<meta name="blog-source-sha256" content="48d3b5cc191bcd7004d4de28e9bc776d284dde8eb2b6ee3c8a5feeb720e60692">
+<meta name="blog-body-sha256" content="7e7e2c6ce70873880adaa06ab54d1f543fa6345ef3331a66c06e5cd4be03b789">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:title" content="아키텍처 퀀텀과 서비스 입도: 유니온 파인드로 퀀텀 세기">
@@ -22,12 +22,13 @@
 <meta property="og:image:alt" content="아키텍처 퀀텀 도식: 동기 호출과 공유 DB로 묶인 서비스 5개가 퀀텀 1, 비동기 메시지만 보내는 리뷰가 퀀텀 2">
 <meta property="og:site_name" content="dev-notes">
 <meta property="article:published_time" content="2026-11-25">
+<meta property="article:modified_time" content="2026-11-30">
 <meta property="article:author" content="HanSungLin">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="아키텍처 퀀텀과 서비스 입도: 유니온 파인드로 퀀텀 세기">
 <meta name="twitter:description" content="서비스를 얼마나 잘게 나눌지 정하는 기준인 아키텍처 퀀텀과 입도를 온라인 서점 사례로 정리하고, TypeScript 유니온 파인드로 퀀텀 수를 계산해 호출 방식과 DB 분리에 따른 변화를 확인한 학습 노트입니다.">
 <meta name="twitter:image" content="https://sungrinhan.github.io/dev-notes/posts/architecture-quantum-granularity/hero.webp">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "아키텍처 퀀텀과 서비스 입도: 유니온 파인드로 퀀텀 세기", "description": "서비스를 얼마나 잘게 나눌지 정하는 기준인 아키텍처 퀀텀과 입도를 온라인 서점 사례로 정리하고, TypeScript 유니온 파인드로 퀀텀 수를 계산해 호출 방식과 DB 분리에 따른 변화를 확인한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/architecture-quantum-granularity/hero.webp", "datePublished": "2026-11-25", "dateModified": "2026-11-25", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 1647, "keywords": "소프트웨어 아키텍처, 아키텍처 퀀텀, 서비스 입도, 마이크로서비스, 유니온 파인드", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/architecture-quantum-granularity/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "아키텍처 퀀텀과 서비스 입도: 유니온 파인드로 퀀텀 세기", "description": "서비스를 얼마나 잘게 나눌지 정하는 기준인 아키텍처 퀀텀과 입도를 온라인 서점 사례로 정리하고, TypeScript 유니온 파인드로 퀀텀 수를 계산해 호출 방식과 DB 분리에 따른 변화를 확인한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/architecture-quantum-granularity/hero.webp", "datePublished": "2026-11-25", "dateModified": "2026-11-30", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 1824, "keywords": "소프트웨어 아키텍처, 아키텍처 퀀텀, 서비스 입도, 마이크로서비스, 유니온 파인드", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/architecture-quantum-granularity/"}}</script>
 <style>
 :root{--bg:#fafaf9;--surface:#fff;--text:#1c1917;--muted:#57534e;--soft:#78716c;--accent:#0f766e;--accent-soft:#ccfbf1;--accent-deep:#115e59;--border:#e7e5e4;--code-bg:#f5f5f4;--warn:#b91c1c;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04)}
 @media (prefers-color-scheme:dark){:root{--bg:#18181b;--surface:#27272a;--text:#fafafa;--muted:#a1a1aa;--soft:#92929c;--accent:#2dd4bf;--accent-soft:#134e4a;--accent-deep:#99f6e4;--border:#3f3f46;--code-bg:#1f1f23;--warn:#fca5a5;--shadow:0 1px 3px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.3)}}
@@ -88,7 +89,8 @@ th{background:var(--code-bg);font-weight:700}
 <p class="kicker">아키텍처 스타일 시리즈 3편</p>
 <h1>아키텍처 퀀텀과 서비스 입도: 유니온 파인드로 퀀텀 세기</h1>
 <p class="dek">서비스를 얼마나 잘게 나눌지 정하는 기준인 아키텍처 퀀텀과 입도를 온라인 서점 사례로 정리하고, TypeScript 유니온 파인드로 퀀텀 수를 계산해 호출 방식과 DB 분리에 따른 변화를 확인한 학습 노트입니다.</p>
-<p class="byline"><strong>By HanSungLin</strong> &middot; 2026-11-25 &middot; 8 min read &middot; 1647 words</p>
+<p class="byline"><strong>HanSungLin</strong> &middot; 2026-11-25 &middot; 읽는 데 9분</p>
+<p class="updated">수정 <time class="updated" itemprop="dateModified" datetime="2026-11-30">2026-11-30</time></p>
 </header>
 <figure class="hero"><img src="hero.webp" alt="아키텍처 퀀텀 도식: 동기 호출과 공유 DB로 묶인 서비스 5개가 퀀텀 1, 비동기 메시지만 보내는 리뷰가 퀀텀 2" width="1200" height="630" fetchpriority="high"></figure>
 <!--bs-body:start--><p>서비스를 여섯 개로 나눴다고 해서 여섯 개가 따로 움직이는 건 아니다. 수강 중인 온라인 소프트웨어 아키텍처 강의의 이번 수업은 그 차이를 아키텍처 퀀텀이라는 개념으로 설명했다. 수업 예제에서는 온라인 서점을 주문, 결제, 알림, 재고, 카탈로그, 리뷰 서비스로 나눴는데, 알림 서비스가 멈추자 동기 호출을 타고 주문까지 멈췄다. 서비스는 여섯 개였지만 함께 배포하고 함께 장애를 겪는 덩어리는 두 개뿐이었다. 이 글은 퀀텀과 입도의 개념을 정리하고, TypeScript로 옮긴 유니온 파인드로 퀀텀을 직접 세어 본 학습 노트다.</p>
@@ -105,6 +107,11 @@ th{background:var(--code-bg);font-weight:700}
 <h2>서비스 수와 퀀텀 수는 다르다</h2>
 <p>겉으로 나뉜 서비스 수와 실제로 함께 움직이는 덩어리 수는 다를 수 있다. 서점 예제에서 주문 서비스는 결제, 알림, 재고를 동기로 호출한다. 알림 서비스가 응답하지 않으면 주문 요청은 알림을 기다리다 시간 초과로 실패한다. 알림은 부가 기능인데도 장애는 주문 전체로 번진다.</p>
 <p>서비스를 나눈 목적이 독립 배포와 장애 격리였다면, 이 구조는 그 목적을 이루지 못한 셈이다. 수업은 이렇게 함께 움직이고 함께 장애를 겪는 덩어리를 세는 단위로 아키텍처 퀀텀을 소개했다.</p>
+<figure>
+<img src="img/comic-quantum.webp" width="560" height="1494" loading="lazy" decoding="async" alt="4컷 만화. 1컷, 서비스 6개: 사람이 &#x27;서비스가 6개니까 퀀텀도 6개?&#x27;라고 묻고, 아래에 주문, 결제, 알림, 재고, 카탈로그, 리뷰 서비스 여섯 개가 나란히 서 있다. 수업의 온라인 서점은 서비스 6개로 나뉘어 있다. 2컷, 동기 호출: 주문이 잠든 알림 쪽으로 동기 호출 화살표를 보내며 &#x27;알림 응답 기다리다… 시간 초과!&#x27;라고 한다. 주문은 결제·알림·재고를 동기로 호출한다. 알림이 멈추자 주문까지 멈췄다. 3컷, 공유 DB: 재고와 카탈로그가 shop_db로 이어져 있고, 재고가 &#x27;우린 shop_db를 같이 써.&#x27;, 카탈로그가 &#x27;그래서 한 덩어리야.&#x27;라고 한다. 공유 DB는 정적 결합, 동기 호출은 동적 결합, 둘 다 서비스를 한 퀀텀으로 묶는다. 4컷, 덩어리 세기: 점선 상자 &#x27;퀀텀 1&#x27;에 주문, 결제, 알림, 재고, 카탈로그가, 점선 상자 &#x27;퀀텀 2&#x27;에 리뷰가 들어 있다. 리뷰가 &#x27;난 비동기 메시지만 보내.&#x27;라고 하고, 쪽지에 &#x27;덩어리를 세면 2개!&#x27;라고 적혀 있다. 서비스 6개, 퀀텀 2개. 리뷰는 비동기 메시지만 보내고 DB도 따로 쓴다.">
+<figcaption>아래 서점 사례를 네 컷으로 미리 보기.</figcaption>
+</figure>
+
 <h2>모듈성과 서비스 입도</h2>
 <p>입도(granularity)는 서비스 하나의 크기를 말한다. 모듈성이 시스템을 나누는 일이라면, 입도는 나눈 조각을 얼마나 크게 둘지 정하는 일이다. 닐 포드, 마크 리처즈, 프라모드 사달라지(Pramod Sadalage), 자마크 데가니(Zhamak Dehghani)는 <a href="https://www.oreilly.com/library/view/software-architecture-the/9781492086888/">『Software Architecture: The Hard Parts』(O'Reilly)</a>에서 이 둘을 구분해서 다룬다.</p>
 <p>입도는 양쪽으로 실패할 수 있다.</p>
@@ -114,7 +121,7 @@ th{background:var(--code-bg);font-weight:700}
 </ul>
 <h2>아키텍처 퀀텀을 판단하는 기준</h2>
 <p>아키텍처 퀀텀은 아래 조건으로 판단하는 최소 단위다. 리처즈와 포드의 <a href="https://www.oreilly.com/library/view/fundamentals-of-software/9781492043447/">『Fundamentals of Software Architecture』(O'Reilly)</a>(국내판 『소프트웨어 아키텍처 101』)이 퀀텀을 독립 배포, 높은 기능 응집, 동기식 결합(connascence)으로 정의했고, 『The Hard Parts』는 이를 정적 결합과 동적 결합이라는 말로 다시 정리했다.</p>
-<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
 <thead>
 <tr>
 <th>기준</th>
@@ -190,7 +197,7 @@ th{background:var(--code-bg);font-weight:700}
 <p>주문을 중심으로 결제, 알림, 재고가 동기 호출로 묶이고, 재고와 카탈로그는 공유 DB로 묶인다. 그러면 주문, 결제, 알림, 재고, 카탈로그 다섯 개가 하나의 퀀텀이 된다. 리뷰는 카탈로그와 비동기로만 통신하고 DB도 따로 쓰므로 별도 퀀텀으로 남는다. 서비스는 여섯 개지만 퀀텀은 두 개다.</p>
 <h2>서비스를 쪼개는 힘과 합치는 힘</h2>
 <p>입도를 정할 때 『The Hard Parts』는 서비스를 쪼개는 쪽으로 미는 힘(disintegrator)과 합치는 쪽으로 당기는 힘(integrator)을 나눠서 보라고 한다. 수업도 이 목록을 그대로 썼다.</p>
-<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
 <thead>
 <tr>
 <th>쪼개는 힘</th>
@@ -315,7 +322,7 @@ show(&quot;리뷰-&gt;카탈로그를 동기로&quot;, reviewSync);
 리뷰-&gt;카탈로그를 동기로: 1개 -&gt; [[&quot;catalog&quot;,&quot;inventory&quot;,&quot;notification&quot;,&quot;order&quot;,&quot;payment&quot;,&quot;review&quot;]]
 </code></pre>
 <p>표로 옮기면 이렇다. 마지막 변형은 수업이 낸 질문, "리뷰가 카탈로그를 동기로 호출하면 퀀텀 수는 어떻게 되나"에 대한 답이다.</p>
-<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
 <thead>
 <tr>
 <th>구성</th>
@@ -362,6 +369,28 @@ show(&quot;리뷰-&gt;카탈로그를 동기로&quot;, reviewSync);
 <p>배포 단위가 하나이고 DB도 하나인 모놀리스는 퀀텀이 1개다. <a href="https://sungrinhan.github.io/dev-notes/posts/monolith-architecture-styles/">시리즈 1편의 모듈러 모놀리스</a>도 모듈이 아무리 잘 나뉘어 있어도 함께 배포되므로 퀀텀은 1개다. 모듈 경계는 나중에 퀀텀을 나눌 때 자를 자리를 미리 준비해 두는 역할을 한다.</p>
 <h3>동기 호출을 전부 비동기로 바꾸면 되지 않나요?</h3>
 <p>사용자가 결과를 바로 알아야 하는 호출은 비동기로 바꾸기 어렵다. 결제 승인 여부를 모른 채 주문 완료 화면을 보여 줄 수는 없다. 알림처럼 늦어도 되는 호출부터 비동기로 바꾸고, 결제처럼 즉시 결과가 필요한 호출은 같은 퀀텀에 두는 편이 현실적이다.</p>
+<h2>스스로 점검</h2>
+<p>답을 먼저 떠올려 본 뒤 펼쳐 보자.</p>
+<details>
+<summary>1. 서비스 A가 B를 동기로 호출하고, C는 B에 비동기 메시지만 보내며 자기 DB를 따로 쓴다. 퀀텀은 몇 개일까?</summary>
+<p>2개다. A와 B는 동기 호출로 한 퀀텀에 묶이고, C는 비동기 메시지만 보내고 DB도 따로 쓰므로 별도 퀀텀으로 남는다. 서점 사례에서 리뷰가 따로 떨어진 것과 같은 구조다.</p>
+</details>
+
+<details>
+<summary>2. 서비스 A와 B는 서로 호출하지 않지만 같은 DB를 쓴다. 이 둘은 다른 퀀텀일까?</summary>
+<p>아니다. 공유 DB는 정적 결합이라 호출이 없어도 두 서비스를 한 퀀텀으로 묶는다. 서점의 재고와 카탈로그가 shop_db를 같이 써서 한 퀀텀에 들어간 것과 같다.</p>
+</details>
+
+<details>
+<summary>3. 기본 서점에서 리뷰가 카탈로그를 비동기 메시지 대신 동기로 호출하면 퀀텀은 몇 개가 될까?</summary>
+<p>1개다. 리뷰가 카탈로그를 통해 큰 덩어리에 들어가 여섯 서비스가 전부 한 퀀텀이 된다. 서비스는 여섯 개로 나뉘어 있어도 운영 특성으로 보면 사실상 하나의 모놀리스다.</p>
+</details>
+
+<details>
+<summary>4. 주문이 99.99% 가용성을 목표로 하는데, 동기로 묶인 알림의 가용성이 99%라면 주문 흐름의 가용성은 대략 얼마일까?</summary>
+<p>대략 98.99%다. 두 서비스가 모두 응답해야 주문이 끝나므로 99.99% × 99%로 계산된다. 같은 퀀텀 안에서는 한 서비스만 가용성을 높여도 소용이 없다.</p>
+</details>
+
 <h2>정리: 나눈 개수보다 함께 움직이는 덩어리를 센다</h2>
 <p>서비스를 몇 개로 나눴는지보다 중요한 건 함께 배포되고 함께 장애를 겪는 덩어리, 즉 아키텍처 퀀텀이 몇 개인지다. 퀀텀은 독립 배포, 기능 응집, 정적 결합, 동적 결합으로 판단하고, 동기 호출과 공유 DB를 따라가면 유니온 파인드로 쉽게 셀 수 있다. 서점 사례에서는 호출 하나를 비동기로 바꾸거나 DB 하나를 나누는 것만으로 퀀텀이 2개에서 3개, 4개로 늘었고, 동기 호출 하나를 더하자 1개로 줄었다.</p>
 <p>입도는 쪼개는 힘과 합치는 힘의 균형으로 정하고, 둘이 부딪치면 사업의 우선순위로 판단한다. 다음 수업에서는 독립 배포를 핵심으로 하는 마이크로서비스 아키텍처를 본격적으로 다룬다고 한다.</p>
@@ -374,7 +403,7 @@ show(&quot;리뷰-&gt;카탈로그를 동기로&quot;, reviewSync);
 </ol>
 <hr>
 <p><strong>글쓴이 HanSungLin</strong> · TypeScript·Node.js 백엔드 개발자입니다. 여러 오픈마켓과 상품·주문을 연동하는 서비스를 운영하며, 레이어드 구조의 웹 서버와 큐 기반 워커로 이뤄진 시스템을 다룹니다. 실무에서 마주친 설계 문제를 이해하려고 소프트웨어 아키텍처를 공부하며 기록합니다. 편집 원칙은 <a href="https://sungrinhan.github.io/dev-notes/about/">소개 페이지</a>에 있고, 틀린 내용은 <a href="https://github.com/Sungrinhan/dev-notes/issues">GitHub 이슈</a>로 알려 주세요. 다른 글은 <a href="https://sungrinhan.github.io/dev-notes/">dev-notes 글 목록</a>에서 볼 수 있습니다. 이 글은 온라인 강의를 들으며 정리한 노트이고, 실습 코드는 수업의 파이썬 예제를 TypeScript로 옮겨 실행한 것입니다.</p><!--bs-body:end-->
-<footer class="post-footer"><span>Published at <a href="https://sungrinhan.github.io" data-bs-generated="1">dev-notes</a></span><span>2026-11-25 &middot; HanSungLin</span></footer>
+<footer class="post-footer"><span><a href="https://sungrinhan.github.io" data-bs-generated="1">dev-notes</a>에 게시</span><span>2026-11-25 &middot; HanSungLin</span></footer>
 </article>
 </body>
 </html>

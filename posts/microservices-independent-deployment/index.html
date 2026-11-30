@@ -9,8 +9,8 @@
 <meta name="description" content="모놀리스의 배포와 확장 한계에서 출발해 마이크로서비스의 정의와 아홉 가지 특징, 독립 배포와 콘웨이 법칙을 정리하고, 카탈로그를 다시 배포하는 동안 주문 요청이 어떻게 되는지 TypeScript 프로세스 실험으로 확인한 학습 노트입니다.">
 <link rel="canonical" href="https://sungrinhan.github.io/dev-notes/posts/microservices-independent-deployment/">
 <meta name="author" content="HanSungLin">
-<meta name="blog-source-sha256" content="80f8d5dd9fef65277cbc0be934631aaf6456534cb9825753b21ae0e8d766addd">
-<meta name="blog-body-sha256" content="e7efa3827762a5dcdfddde79da123e876153a67f44472452fe0c72b026798311">
+<meta name="blog-source-sha256" content="369f7d9221e773ca2468dd6a0d3ba79ed92199a3ac449968c25331b612fbffb4">
+<meta name="blog-body-sha256" content="0244b0cbe0a1d3bf061f8b5cbc1b69f853f64989ee340511cc3de1781cd87da6">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:title" content="마이크로서비스와 독립 배포: 카탈로그를 다시 배포하는 동안 주문은 멈출까">
@@ -22,12 +22,13 @@
 <meta property="og:image:alt" content="카탈로그를 다시 배포하는 동안의 주문 요청 성공률: 모놀리스 89%, 타임아웃 없는 MSA 89%, 타임아웃만 둔 MSA 69%, 타임아웃과 마지막 값을 둔 MSA 100%">
 <meta property="og:site_name" content="dev-notes">
 <meta property="article:published_time" content="2026-11-27">
+<meta property="article:modified_time" content="2026-11-30">
 <meta property="article:author" content="HanSungLin">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="마이크로서비스와 독립 배포: 카탈로그를 다시 배포하는 동안 주문은 멈출까">
 <meta name="twitter:description" content="모놀리스의 배포와 확장 한계에서 출발해 마이크로서비스의 정의와 아홉 가지 특징, 독립 배포와 콘웨이 법칙을 정리하고, 카탈로그를 다시 배포하는 동안 주문 요청이 어떻게 되는지 TypeScript 프로세스 실험으로 확인한 학습 노트입니다.">
 <meta name="twitter:image" content="https://sungrinhan.github.io/dev-notes/posts/microservices-independent-deployment/hero.webp">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "마이크로서비스와 독립 배포: 카탈로그를 다시 배포하는 동안 주문은 멈출까", "description": "모놀리스의 배포와 확장 한계에서 출발해 마이크로서비스의 정의와 아홉 가지 특징, 독립 배포와 콘웨이 법칙을 정리하고, 카탈로그를 다시 배포하는 동안 주문 요청이 어떻게 되는지 TypeScript 프로세스 실험으로 확인한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/microservices-independent-deployment/hero.webp", "datePublished": "2026-11-27", "dateModified": "2026-11-27", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 2441, "keywords": "소프트웨어 아키텍처, 마이크로서비스, 독립 배포, 콘웨이 법칙, 장애 대응", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/microservices-independent-deployment/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "마이크로서비스와 독립 배포: 카탈로그를 다시 배포하는 동안 주문은 멈출까", "description": "모놀리스의 배포와 확장 한계에서 출발해 마이크로서비스의 정의와 아홉 가지 특징, 독립 배포와 콘웨이 법칙을 정리하고, 카탈로그를 다시 배포하는 동안 주문 요청이 어떻게 되는지 TypeScript 프로세스 실험으로 확인한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/microservices-independent-deployment/hero.webp", "datePublished": "2026-11-27", "dateModified": "2026-11-30", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 2441, "keywords": "소프트웨어 아키텍처, 마이크로서비스, 독립 배포, 콘웨이 법칙, 장애 대응", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/microservices-independent-deployment/"}}</script>
 <style>
 :root{--bg:#fafaf9;--surface:#fff;--text:#1c1917;--muted:#57534e;--soft:#78716c;--accent:#0f766e;--accent-soft:#ccfbf1;--accent-deep:#115e59;--border:#e7e5e4;--code-bg:#f5f5f4;--warn:#b91c1c;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04)}
 @media (prefers-color-scheme:dark){:root{--bg:#18181b;--surface:#27272a;--text:#fafafa;--muted:#a1a1aa;--soft:#92929c;--accent:#2dd4bf;--accent-soft:#134e4a;--accent-deep:#99f6e4;--border:#3f3f46;--code-bg:#1f1f23;--warn:#fca5a5;--shadow:0 1px 3px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.3)}}
@@ -88,7 +89,8 @@ th{background:var(--code-bg);font-weight:700}
 <p class="kicker">아키텍처 스타일 시리즈 4편</p>
 <h1>마이크로서비스와 독립 배포: 카탈로그를 다시 배포하는 동안 주문은 멈출까</h1>
 <p class="dek">모놀리스의 배포와 확장 한계에서 출발해 마이크로서비스의 정의와 아홉 가지 특징, 독립 배포와 콘웨이 법칙을 정리하고, 카탈로그를 다시 배포하는 동안 주문 요청이 어떻게 되는지 TypeScript 프로세스 실험으로 확인한 학습 노트입니다.</p>
-<p class="byline"><strong>By HanSungLin</strong> &middot; 2026-11-27 &middot; 12 min read &middot; 2441 words</p>
+<p class="byline"><strong>HanSungLin</strong> &middot; 2026-11-27 &middot; 읽는 데 12분</p>
+<p class="updated">수정 <time class="updated" itemprop="dateModified" datetime="2026-11-30">2026-11-30</time></p>
 </header>
 <figure class="hero"><img src="hero.webp" alt="카탈로그를 다시 배포하는 동안의 주문 요청 성공률: 모놀리스 89%, 타임아웃 없는 MSA 89%, 타임아웃만 둔 MSA 69%, 타임아웃과 마지막 값을 둔 MSA 100%" width="1200" height="630" fetchpriority="high"></figure>
 <!--bs-body:start--><p>서비스를 나누면 카탈로그만 고쳐서 카탈로그만 배포할 수 있다. 그러면 카탈로그를 배포하는 동안 주문은 멀쩡할까? 수강 중인 온라인 소프트웨어 아키텍처 강의의 이번 수업은 모놀리스의 배포와 확장 한계에서 출발해, 마이크로서비스 아키텍처(MSA)의 독립 배포가 이를 어떻게 푸는지 다뤘다. 이 글은 MSA의 정의와 특징, 독립 배포와 콘웨이 법칙을 정리하고, 수업의 파이썬 실습을 TypeScript로 옮겨 카탈로그를 다시 배포하는 동안 주문 요청이 어떻게 되는지 직접 잰 학습 노트다.</p>
@@ -108,7 +110,7 @@ th{background:var(--code-bg);font-weight:700}
 <h2>MSA의 정의와 아홉 가지 특징</h2>
 <p>루이스와 파울러는 2014년 3월 25일 글 <a href="https://martinfowler.com/articles/microservices.html">「Microservices」</a>에서 MSA를 하나의 애플리케이션을 작은 서비스들의 묶음으로 만드는 방식으로 설명했다. 각 서비스는 자기 프로세스에서 실행되고 HTTP 리소스 API 같은 가벼운 방식으로 통신하며, 비즈니스 능력을 중심으로 만들어져 완전히 자동화된 배포 장치로 독립적으로 배포된다. 수업은 통신 수단으로 HTTP 요청과 함께 메시지 큐를 들었다.</p>
 <p>같은 글은 MSA의 공통 특징을 아홉 가지로 정리한다. 수업도 이 목록을 따라갔다.</p>
-<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
 <thead>
 <tr>
 <th>특징</th>
@@ -226,7 +228,7 @@ th{background:var(--code-bg);font-weight:700}
 </figure>
 
 <p>다섯 번 돌린 결과를 표로 옮기면 다음과 같다. 값은 중앙값이고 괄호 안은 범위다. "p99 전체"는 실패와 대체 값 응답을 포함한 요청 300건 전부의 응답 시간이라 성공률과 함께 읽어야 한다.</p>
-<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
 <thead>
 <tr>
 <th>구성</th>
@@ -326,7 +328,7 @@ MSA, 타임아웃 300ms + 마지막 값: 마지막 값 94건 1990~3844ms
 </ol>
 <hr>
 <p><strong>글쓴이 HanSungLin</strong> · TypeScript·Node.js 백엔드 개발자입니다. 여러 오픈마켓과 상품·주문을 연동하는 서비스를 운영하며, 레이어드 구조의 웹 서버와 큐 기반 워커로 이뤄진 시스템을 다룹니다. 실무에서 마주친 설계 문제를 이해하려고 소프트웨어 아키텍처를 공부하며 기록합니다. 편집 원칙은 <a href="https://sungrinhan.github.io/dev-notes/about/">소개 페이지</a>에 있고, 틀린 내용은 <a href="https://github.com/Sungrinhan/dev-notes/issues">GitHub 이슈</a>로 알려 주세요. 다른 글은 <a href="https://sungrinhan.github.io/dev-notes/">dev-notes 글 목록</a>에서 볼 수 있습니다. 이 글은 온라인 강의를 들으며 정리한 노트이고, 실습 코드는 수업의 파이썬 예제를 TypeScript로 옮기고 비교 구성을 더해 실행한 것입니다.</p><!--bs-body:end-->
-<footer class="post-footer"><span>Published at <a href="https://sungrinhan.github.io" data-bs-generated="1">dev-notes</a></span><span>2026-11-27 &middot; HanSungLin</span></footer>
+<footer class="post-footer"><span><a href="https://sungrinhan.github.io" data-bs-generated="1">dev-notes</a>에 게시</span><span>2026-11-27 &middot; HanSungLin</span></footer>
 </article>
 </body>
 </html>
