@@ -9,8 +9,8 @@
 <meta name="description" content="온라인 서점의 카탈로그, 주문, 배송이 &#x27;책&#x27;을 서로 다르게 쓰는 사례로 유비쿼터스 랭귀지, 바운디드 컨텍스트, 안티 커럽션 레이어, 애그리거트와 불변식을 정리하고, 같은 무작위 작업에서 업무 규칙이 지켜지는지 TypeScript로 확인한 학습 노트입니다.">
 <link rel="canonical" href="https://sungrinhan.github.io/dev-notes/posts/bounded-context-aggregate/">
 <meta name="author" content="HanSungLin">
-<meta name="blog-source-sha256" content="6b82331870257481e144bd36de1cff7df90fc721ca898f4215894917c4eddfe4">
-<meta name="blog-body-sha256" content="d1aa732bd5ac01cc1d5db91ff5398918d3c4f05f72ab71358d3bc0338a29841f">
+<meta name="blog-source-sha256" content="24cf1b1df16f154fef46c90d48b46dfdb69495e32cecb9bc0ed9ae5fe3be1323">
+<meta name="blog-body-sha256" content="58a8e4786b49230cd852be6fa85294d9cccc8381aa27194a996ba25a6d4c8160">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:title" content="바운디드 컨텍스트와 애그리거트로 서비스 경계 정하기">
@@ -22,12 +22,13 @@
 <meta property="og:image:alt" content="카탈로그, 번역층, 주문으로 이어진 도식과 함께, 주문 1,000건에 같은 무작위 작업을 적용하며 작업마다 검사했을 때 한 번이라도 업무 규칙을 어긴 주문: 필드가 열린 주문 297건, 애그리거트 루트로 감싼 주문 0건">
 <meta property="og:site_name" content="dev-notes">
 <meta property="article:published_time" content="2026-11-30">
+<meta property="article:modified_time" content="2026-12-06">
 <meta property="article:author" content="HanSungLin">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="바운디드 컨텍스트와 애그리거트로 서비스 경계 정하기">
 <meta name="twitter:description" content="온라인 서점의 카탈로그, 주문, 배송이 &#x27;책&#x27;을 서로 다르게 쓰는 사례로 유비쿼터스 랭귀지, 바운디드 컨텍스트, 안티 커럽션 레이어, 애그리거트와 불변식을 정리하고, 같은 무작위 작업에서 업무 규칙이 지켜지는지 TypeScript로 확인한 학습 노트입니다.">
 <meta name="twitter:image" content="https://sungrinhan.github.io/dev-notes/posts/bounded-context-aggregate/hero.webp">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "바운디드 컨텍스트와 애그리거트로 서비스 경계 정하기", "description": "온라인 서점의 카탈로그, 주문, 배송이 '책'을 서로 다르게 쓰는 사례로 유비쿼터스 랭귀지, 바운디드 컨텍스트, 안티 커럽션 레이어, 애그리거트와 불변식을 정리하고, 같은 무작위 작업에서 업무 규칙이 지켜지는지 TypeScript로 확인한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/bounded-context-aggregate/hero.webp", "datePublished": "2026-11-30", "dateModified": "2026-11-30", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 2636, "keywords": "소프트웨어 아키텍처, 도메인 주도 설계, 바운디드 컨텍스트, 애그리거트, 마이크로서비스", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/bounded-context-aggregate/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "바운디드 컨텍스트와 애그리거트로 서비스 경계 정하기", "description": "온라인 서점의 카탈로그, 주문, 배송이 '책'을 서로 다르게 쓰는 사례로 유비쿼터스 랭귀지, 바운디드 컨텍스트, 안티 커럽션 레이어, 애그리거트와 불변식을 정리하고, 같은 무작위 작업에서 업무 규칙이 지켜지는지 TypeScript로 확인한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/bounded-context-aggregate/hero.webp", "datePublished": "2026-11-30", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 2652, "keywords": "소프트웨어 아키텍처, 도메인 주도 설계, 바운디드 컨텍스트, 애그리거트, 마이크로서비스", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/bounded-context-aggregate/"}}</script>
 <style>
 :root{--bg:#fafaf9;--surface:#fff;--text:#1c1917;--muted:#57534e;--soft:#78716c;--accent:#0f766e;--accent-soft:#ccfbf1;--accent-deep:#115e59;--border:#e7e5e4;--code-bg:#f5f5f4;--warn:#b91c1c;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04)}
 @media (prefers-color-scheme:dark){:root{--bg:#18181b;--surface:#27272a;--text:#fafafa;--muted:#a1a1aa;--soft:#92929c;--accent:#2dd4bf;--accent-soft:#134e4a;--accent-deep:#99f6e4;--border:#3f3f46;--code-bg:#1f1f23;--warn:#fca5a5;--shadow:0 1px 3px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.3)}}
@@ -89,6 +90,7 @@ th{background:var(--code-bg);font-weight:700}
 <h1>바운디드 컨텍스트와 애그리거트로 서비스 경계 정하기</h1>
 <p class="dek">온라인 서점의 카탈로그, 주문, 배송이 &#x27;책&#x27;을 서로 다르게 쓰는 사례로 유비쿼터스 랭귀지, 바운디드 컨텍스트, 안티 커럽션 레이어, 애그리거트와 불변식을 정리하고, 같은 무작위 작업에서 업무 규칙이 지켜지는지 TypeScript로 확인한 학습 노트입니다.</p>
 <p class="byline"><strong>HanSungLin</strong> &middot; 2026-11-30 &middot; 읽는 데 13분</p>
+<p class="updated">수정 <time class="updated" itemprop="dateModified" datetime="2026-12-06">2026-12-06</time></p>
 </header>
 <figure class="hero"><img src="hero.webp" alt="카탈로그, 번역층, 주문으로 이어진 도식과 함께, 주문 1,000건에 같은 무작위 작업을 적용하며 작업마다 검사했을 때 한 번이라도 업무 규칙을 어긴 주문: 필드가 열린 주문 297건, 애그리거트 루트로 감싼 주문 0건" width="1200" height="630" fetchpriority="high"></figure>
 <!--bs-body:start--><p>서비스를 나누기로 했다면 다음 질문은 어디서 나누느냐다. 경계를 잘못 그으면 서비스를 나눠도 함께 고치고 함께 배포해야 한다. 수강 중인 온라인 소프트웨어 아키텍처 강의의 이번 수업은 도메인 주도 설계(DDD)의 바운디드 컨텍스트와 애그리거트로 마이크로서비스의 경계를 정하는 방법을 다뤘다. 이 글은 그 수업 노트이고, 수업의 파이썬 실습을 TypeScript로 옮기고 비교 구성을 더해 직접 실행한 결과를 함께 적는다.</p>
@@ -220,7 +222,7 @@ th{background:var(--code-bg);font-weight:700}
   확정 직후 배송 준비 0건
   처리 후 배송 준비 444건, 평균 무게 4294g
 </code></pre>
-<p>애그리거트 주문 1,000건 중 444건이 확정되며 <code>OrderConfirmed</code> 이벤트를 남겼다. 주문은 자기 상태만 바꿨기 때문에 확정 직후 배송 컨텍스트에는 배송 준비가 하나도 없었다. 배송이 이벤트를 처리한 뒤에야 444건이 모두 생겼다. 배송은 번역층을 거쳐 자기 컨텍스트의 무게로 배송 준비를 만들었고, 주문의 가격은 쓰지 않았다. 다만 이 부분은 흐름만 흉내 낸 것이다. 이벤트를 배열에 모았다가 루프가 끝난 뒤 한 번에 처리했을 뿐이고, 이벤트를 주문과 함께 원자적으로 저장하는 일, 전달 보장, 처리 실패와 재시도는 다루지 않았다. 그 사이의 불일치를 어떻게 다룰지는 다음 수업 주제인 데이터 소유권과 비동기 통신으로 이어진다.</p>
+<p>애그리거트 주문 1,000건 중 444건이 확정되며 <code>OrderConfirmed</code> 이벤트를 남겼다. 주문은 자기 상태만 바꿨기 때문에 확정 직후 배송 컨텍스트에는 배송 준비가 하나도 없었다. 배송이 이벤트를 처리한 뒤에야 444건이 모두 생겼다. 배송은 번역층을 거쳐 자기 컨텍스트의 무게로 배송 준비를 만들었고, 주문의 가격은 쓰지 않았다. 다만 이 부분은 흐름만 흉내 낸 것이다. 이벤트를 배열에 모았다가 루프가 끝난 뒤 한 번에 처리했을 뿐이고, 이벤트를 주문과 함께 원자적으로 저장하는 일, 전달 보장, 처리 실패와 재시도는 다루지 않았다. 그 사이의 불일치를 어떻게 다룰지는 다음 수업 주제인 데이터 소유권과 비동기 통신으로 이어지고, <a href="https://sungrinhan.github.io/dev-notes/posts/database-per-service-outbox/">6편: 서비스별 데이터베이스와 트랜잭셔널 아웃박스</a>에서 이벤트를 주문과 함께 저장하는 아웃박스와 중복을 견디는 멱등 소비자로 정리했다.</p>
 <h2>모듈러 모놀리스에서 시작해 서비스로 나눈다</h2>
 <p>수업의 마지막 조언은 처음부터 서비스 경계를 완벽하게 정하기는 어렵다는 것이었다. 도메인을 깊이 이해하기 전에 그은 경계는 틀리기 쉽고, 서비스로 이미 나눈 뒤에 경계를 옮기려면 API와 데이터를 함께 옮겨야 한다. 그래서 모놀리스 안에서 컨텍스트별 모듈로 먼저 나눠 보는 모듈러 모놀리스로 시작하고, 모듈 경계가 안정되면 그때 서비스로 분리하는 순서를 권했다.</p>
 <p>파울러도 2015년 6월 3일 글 <a href="https://martinfowler.com/bliki/MonolithFirst.html">「MonolithFirst」</a>에서 마이크로서비스는 서비스 사이에 좋은 경계를 안정적으로 그었을 때 잘 동작하며, 모놀리스를 먼저 만들면 올바른 경계가 무엇인지 알아낼 수 있다고 쓴다. 그 경계를 긋는 일이 결국 올바른 바운디드 컨텍스트를 찾는 일이라고도 덧붙인다. 다만 같은 글에서 파울러는 판단할 사례가 아직 충분하지 않아 이 조언을 잠정적으로 봐야 하고, 반대 의견도 있다고 밝힌다. 각주에서는 아무 시스템이나 마이크로서비스로 쪼갤 수 있다고 가정할 수 없으며, 점진적 분리는 처음부터 모듈 설계가 비교적 좋았을 때 가능했다고 쓴다. 모듈러 모놀리스로 시작하라는 조언에는 모듈 경계를 실제로 지켜야 한다는 전제가 붙는다고 이해했다.</p>
