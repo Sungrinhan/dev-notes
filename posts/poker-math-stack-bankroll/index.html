@@ -9,8 +9,8 @@
 <meta name="description" content="스택 대 팟 비율(SPR), 빅블라인드 기준 스택과 유효 스택, 파산 확률로 본 뱅크롤 관리를 T♠9♠ 예시 핸드와 이어서 정리하고 TypeScript로 직접 계산한 학습 노트입니다.">
 <link rel="canonical" href="https://sungrinhan.github.io/dev-notes/posts/poker-math-stack-bankroll/">
 <meta name="author" content="HanSungLin">
-<meta name="blog-source-sha256" content="d63de0e90a7854b4ed192f5e657db82fd8d18bb10943f3b6b1965a2dbaed3357">
-<meta name="blog-body-sha256" content="d14869648443ec62686ab9126cdf2dd55996432d4079f560422a03736d0b7d18">
+<meta name="blog-source-sha256" content="e305adb30ee236bb40ea211cae8a7a2f57a184f49f6d5ea3a766c911dd19f978">
+<meta name="blog-body-sha256" content="50105215c2405c98805cffdb8fd171f3fa303f5f73bd4242ec5b4a47ffced04c">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:title" content="스택과 자금 관리: SPR, 빅블라인드 기준 스택, 뱅크롤">
@@ -102,7 +102,7 @@ th{background:var(--code-bg);font-weight:700}
 </ul>
 </blockquote>
 <h2>먼저 알아 둘 용어</h2>
-<p>게임 진행과 족보 같은 기본 용어는 1편의 용어 표에 있다. 이 글에 새로 나오는 용어는 다음과 같다.</p>
+<p>게임 진행과 족보 같은 기본 용어는 <a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/">1편의 용어 표</a>에 있다. 이 글에 새로 나오는 용어는 다음과 같다.</p>
 <div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
 <thead>
 <tr>
@@ -171,7 +171,7 @@ th{background:var(--code-bg);font-weight:700}
 </tbody>
 </table></div>
 <p>SPR 1이면 한 번의 팟 베팅이 곧 올인이다. 베팅 한 번에 스택이 다 들어가니, 흔히 이런 팟에서는 탑 페어로도 물러서기 어렵다고 본다. SPR 13을 넘으면 세 스트리트 내내 팟 크기로 베팅해도 칩이 남는다. 탑 페어 하나로 스택 전부를 걸려면 스트리트마다 큰 베팅이 오가야 하므로, 흔히 더 강한 핸드가 필요하다고 본다.</p>
-<p>SPR은 2편의 임플라이드 오즈와도 이어진다. 턴 한 장만 보는 플러시 드로우 콜이 본전이 되려면 맞았을 때 61.11달러를 더 받아야 했다. SPR은 플랍에서 재는 값이지만, 같은 비율을 스트리트마다 다시 잴 수 있다. 플랍 베팅을 콜한 뒤 팟은 200달러, 남은 스택은 950달러이고, 턴에서 다시 잰 스택 대 팟 비율은 4.75다. 받을 돈의 상한이 충분하다. 반대로 상대 스택이 플랍에서 150달러뿐이었다면 SPR 1.5이고, 50달러를 콜한 뒤 남은 돈은 100달러다. 맞았을 때 그 100달러를 모두 받는다면 턴 한 장 콜의 EV는 아웃츠 9장일 때 (9 × 250 - 38 × 50) / 47 = +7.45달러, 셋을 상대로 한 클린 아웃츠 8장일 때 (8 × 250 - 39 × 50) / 47 = +1.06달러다. 플러스이긴 하지만 여유가 거의 없다.</p>
+<p>SPR은 <a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-call-decision/">2편</a>의 임플라이드 오즈와도 이어진다. 턴 한 장만 보는 플러시 드로우 콜이 본전이 되려면 맞았을 때 61.11달러를 더 받아야 했다. SPR은 플랍에서 재는 값이지만, 같은 비율을 스트리트마다 다시 잴 수 있다. 플랍 베팅을 콜한 뒤 팟은 200달러, 남은 스택은 950달러이고, 턴에서 다시 잰 스택 대 팟 비율은 4.75다. 받을 돈의 상한이 충분하다. 반대로 상대 스택이 플랍에서 150달러뿐이었다면 SPR 1.5이고, 50달러를 콜한 뒤 남은 돈은 100달러다. 맞았을 때 그 100달러를 모두 받는다면 턴 한 장 콜의 EV는 아웃츠 9장일 때 (9 × 250 - 38 × 50) / 47 = +7.45달러, 셋을 상대로 한 클린 아웃츠 8장일 때 (8 × 250 - 39 × 50) / 47 = +1.06달러다. 플러스이긴 하지만 여유가 거의 없다.</p>
 <h2>규칙 12: 빅블라인드 기준 스택</h2>
 <p>스택을 달러로 말하면 게임마다 비교할 수 없다. 블라인드 1/2의 200달러와 블라인드 5/10의 1,000달러는 금액이 다섯 배 차이지만, 둘 다 빅블라인드 100개다. 그래서 스택 깊이는 BB 수로 센다.</p>
 <div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
@@ -199,7 +199,7 @@ th{background:var(--code-bg);font-weight:700}
 </tbody>
 </table></div>
 <p>두 번째 줄이 유효 스택(effective stack)이다. 내가 1,000달러를 가졌어도 상대가 600달러뿐이면, 이 둘이 주고받을 수 있는 돈은 600달러까지다. SPR도 유효 스택으로 계산한다. 같은 핸드라도 상대가 누구냐에 따라 깊이가 달라지는 셈이다.</p>
-<p>BB 기준 스택은 4편의 계산과도 이어진다. 스택이 깊을수록 여러 스트리트에 걸쳐 베팅 크기를 고를 여지가 많고, 4편의 블러프 대 밸류 비율을 쓸 큰 베팅도 가능하다. 스택이 얕으면 선택지는 올인이나 폴드로 좁아진다.</p>
+<p>BB 기준 스택은 <a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-bluff/">4편</a>의 계산과도 이어진다. 스택이 깊을수록 여러 스트리트에 걸쳐 베팅 크기를 고를 여지가 많고, 4편의 블러프 대 밸류 비율을 쓸 큰 베팅도 가능하다. 스택이 얕으면 선택지는 올인이나 폴드로 좁아진다.</p>
 <h2>규칙 13: 뱅크롤 관리</h2>
 <p>1~12의 계산이 맞아도 결과는 단기적으로 크게 흔들린다. 2편에서 +19.94달러짜리 콜도 65%는 진다. 뱅크롤 관리는 그 흔들림을 견딜 자금을 정하는 일이다.</p>
 <p>필요한 자금은 파산 확률(risk of ruin)로 따질 수 있다. 결과가 평균(윈레이트)과 분산을 가진 채 연속으로 움직인다고 보면(브라운 운동 근사), 뱅크롤이 0에 닿을 확률은 다음 식이 된다.</p>
@@ -260,7 +260,7 @@ th{background:var(--code-bg);font-weight:700}
 </tr>
 </tbody>
 </table></div>
-<p>시뮬레이션이 근사식보다 조금 낮다. 시뮬레이션은 100핸드마다만 잔고를 확인하므로, 그 사이에 0 아래로 내려갔다 올라오는 경우를 놓쳐 조금 낮게 나온다. 실제 게임은 매 핸드 잔고가 바뀌므로 근사식이 실제에 더 가깝다. 10,000회 시뮬레이션의 표본오차는 10 바이인에서 약 ±0.5%포인트, 20 바이인에서 약 ±0.3%포인트라서, 20 바이인의 0.4%포인트 차이는 오차 안이다. 크기와 감소 추세는 근사식과 같다. 계산 코드는 <a href="https://github.com/Sungrinhan/dev-notes/blob/main/code/pokerMath.ts">pokerMath.ts</a>에 있다.</p>
+<p>시뮬레이션은 100핸드마다만 잔고를 확인하므로, 그 사이에 0 아래로 내려갔다 올라오는 경우를 놓쳐 근사식보다 조금 낮게 나온다. 실제 게임은 매 핸드 잔고가 바뀌므로 근사식이 실제에 더 가깝다. 10,000회 시뮬레이션의 표본오차는 10 바이인에서 약 ±0.5%포인트, 20 바이인에서 약 ±0.3%포인트라서, 20 바이인의 0.4%포인트 차이는 오차 안이다. 크기와 감소 추세는 근사식과 같다. 계산 코드는 <a href="https://github.com/Sungrinhan/dev-notes/blob/main/code/pokerMath.ts">pokerMath.ts</a>에 있다.</p>
 <p>뱅크롤이 10 바이인씩 늘 때마다 파산 확률은 일정한 비율로 준다. 이 가정에서는 10 바이인마다 약 0.37배가 된다. 식이 지수 함수라서다.</p>
 <p>파산 확률 표를 읽을 때 주의할 점이 두 가지 있다.</p>
 <ul>
@@ -365,10 +365,10 @@ th{background:var(--code-bg);font-weight:700}
 <p>영상 설명은 이 수학이 구구단보다 어렵지 않다고 쓴다. 정확한 에쿼티는 코드로 전부 깔아 봐야 했지만, 테이블에서 쓰는 어림셈은 뱅크롤의 지수식을 빼면 실제로 모두 곱셈과 나눗셈이었다. 어려운 건 계산이 아니라 계산의 전제를 지키는 것이었다. 아웃츠가 정말 깨끗한지, 지금 콜로 몇 장을 볼 수 있는지, 상대가 정말 그 핸드인지, 윈레이트를 정말 아는지. 시리즈 내내 같은 숫자가 상대 핸드와 스택에 따라 바뀌는 것을 봤다.</p>
 <h2>포커 수학 시리즈</h2>
 <ol>
-<li>포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙</li>
-<li>콜할까 폴드할까: 팟 오즈, 기대값, 임플라이드 오즈</li>
-<li>상대 핸드 범위 세기: 콤보</li>
-<li>블러프의 수학: 손익분기 폴드율과 블러프 대 밸류 비율</li>
+<li><a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/">포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙</a></li>
+<li><a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-call-decision/">콜할까 폴드할까: 팟 오즈, 기대값, 임플라이드 오즈</a></li>
+<li><a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-hand-combos/">상대 핸드 범위 세기: 콤보</a></li>
+<li><a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-bluff/">블러프의 수학: 손익분기 폴드율과 블러프 대 밸류 비율</a></li>
 <li>스택과 자금 관리: SPR, 빅블라인드 기준 스택, 뱅크롤 (이 글)</li>
 </ol>
 <hr>

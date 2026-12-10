@@ -9,8 +9,8 @@
 <meta name="description" content="T♠9♠ 플러시 드로우 한 핸드로 포커의 기본 확률, 에쿼티, 아웃츠와 클린 아웃츠, 2와 4의 법칙을 정리하고 TypeScript로 정확한 값을 계산해 어림셈과 비교한 학습 노트입니다.">
 <link rel="canonical" href="https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/">
 <meta name="author" content="HanSungLin">
-<meta name="blog-source-sha256" content="65b7ece446bf92236e367e9a5ad3825a3742de29384732d3c8e3305c8479dc66">
-<meta name="blog-body-sha256" content="f3b7e50b6f2ddbd3d79b5693ad1eaa6041fa231d788536baef64224c1c7ab87e">
+<meta name="blog-source-sha256" content="753b0fd86535ca57296bffaca7bfb2d7cf75a41635bd19b2694968f74e31d686">
+<meta name="blog-body-sha256" content="b22ec0a50217319192de8a857adbc52f1ad71010a32ce18f11a289f8d983638c">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:title" content="포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙">
@@ -27,7 +27,7 @@
 <meta name="twitter:title" content="포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙">
 <meta name="twitter:description" content="T♠9♠ 플러시 드로우 한 핸드로 포커의 기본 확률, 에쿼티, 아웃츠와 클린 아웃츠, 2와 4의 법칙을 정리하고 TypeScript로 정확한 값을 계산해 어림셈과 비교한 학습 노트입니다.">
 <meta name="twitter:image" content="https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/hero.webp">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙", "description": "T♠9♠ 플러시 드로우 한 핸드로 포커의 기본 확률, 에쿼티, 아웃츠와 클린 아웃츠, 2와 4의 법칙을 정리하고 TypeScript로 정확한 값을 계산해 어림셈과 비교한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/hero.webp", "datePublished": "2026-12-11", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 1767, "keywords": "포커, 포커 수학, 에쿼티, 아웃츠, 확률", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙", "description": "T♠9♠ 플러시 드로우 한 핸드로 포커의 기본 확률, 에쿼티, 아웃츠와 클린 아웃츠, 2와 4의 법칙을 정리하고 TypeScript로 정확한 값을 계산해 어림셈과 비교한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/hero.webp", "datePublished": "2026-12-11", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 1785, "keywords": "포커, 포커 수학, 에쿼티, 아웃츠, 확률", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/"}}</script>
 <style>
 :root{--bg:#fafaf9;--surface:#fff;--text:#1c1917;--muted:#57534e;--soft:#78716c;--accent:#0f766e;--accent-soft:#ccfbf1;--accent-deep:#115e59;--border:#e7e5e4;--code-bg:#f5f5f4;--warn:#b91c1c;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04)}
 @media (prefers-color-scheme:dark){:root{--bg:#18181b;--surface:#27272a;--text:#fafafa;--muted:#a1a1aa;--soft:#92929c;--accent:#2dd4bf;--accent-soft:#134e4a;--accent-deep:#99f6e4;--border:#3f3f46;--code-bg:#1f1f23;--warn:#fca5a5;--shadow:0 1px 3px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.3)}}
@@ -184,6 +184,10 @@ th{background:var(--code-bg);font-weight:700}
 <td>숫자가 이어진 5장. 예: 6-7-8-9-T. A는 A-2-3-4-5와 T-J-Q-K-A 양쪽 끝에 쓸 수 있다</td>
 </tr>
 <tr>
+<td>스트레이트 플러시</td>
+<td>같은 무늬로 숫자가 이어진 5장. 예: 6♠7♠8♠9♠T♠</td>
+</tr>
+<tr>
 <td>포켓 페어</td>
 <td>손패 2장이 같은 숫자인 것. 예: 6♥6♣</td>
 </tr>
@@ -329,7 +333,7 @@ th{background:var(--code-bg);font-weight:700}
 <li><strong>상대가 6♥6♣(셋)일 때</strong>: 2♠가 나오면 내 플러시가 완성되지만 보드에 2가 두 장이 돼 상대는 6 풀하우스가 된다. 클린 아웃츠는 8장이다. 턴에서 앞설 확률 17.8%는 정확히 8 / 45다.</li>
 <li><strong>상대가 A♠Q♠일 때</strong>: 스페이드가 나오면 상대가 A 하이 플러시를 만든다. 플러시 아웃츠는 0장이고, 남는 아웃츠는 T와 9 여섯 장(6 / 45 = 13.3%)뿐이다.</li>
 </ul>
-<p>그래서 아웃츠를 셀 때는 "무엇이 나오면 내가 좋아지나"가 아니라 "무엇이 나오면 상대를 이기나"를 물어야 한다. 상대의 핸드를 모르니 실전에서는 상대가 가질 법한 핸드 범위를 떠올리고, 그 범위에서 의심스러운 아웃츠를 깎는다. 범위를 세는 방법은 3편의 콤보에서 다룬다.</p>
+<p>그래서 아웃츠를 셀 때는 "무엇이 나오면 내가 좋아지나"가 아니라 "무엇이 나오면 상대를 이기나"를 물어야 한다. 상대의 핸드를 모르니 실전에서는 상대가 가질 법한 핸드 범위를 떠올리고, 그 범위에서 의심스러운 아웃츠를 깎는다. 범위를 세는 방법은 <a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-hand-combos/">3편의 콤보</a>에서 다룬다.</p>
 <h2>규칙 4: 2와 4의 법칙</h2>
 <p>테이블에서 조합 계산을 할 수는 없다. 2와 4의 법칙은 아웃츠로 확률을 어림하는 방법이다.</p>
 <ul>
@@ -401,7 +405,7 @@ th{background:var(--code-bg);font-weight:700}
 </table></div>
 <p>아웃츠가 8장 이하이면 두 어림셈 모두 정확한 값과 1%포인트 안팎이다. ×2는 아웃츠가 많을수록 조금 낮게 어림한다(15아웃 30% 대 31.9%). 문제는 아웃츠가 많을 때의 4배다. 플러시 드로우에 스트레이트 드로우까지 겹친 15아웃이면 60%로 어림되지만 실제는 54.1%다. 두 번째 카드에서 맞을 확률이 첫 카드에서 이미 맞은 경우와 겹치는데, 4배는 그 겹침을 빼지 않기 때문이다.</p>
 <p>표의 마지막 열은 8장을 넘는 아웃츠마다 1%포인트를 빼는 보정이다. 8장 이하에서는 ×4를 그대로 쓴다. 15아웃에서 60%를 53%로 끌어내려 정확한 값과 1%포인트 차이가 된다. 계산 결과로 보면 아웃츠가 9장 이상이면 이 보정을 쓰는 편이 낫다.</p>
-<p>예시 핸드에 적용하면 플러시 아웃츠 9장은 턴에서 약 18%, 리버까지 약 36%다. 다만 ×4 값을 한 번의 콜 판단에 그대로 쓸 수 있는 건, 리버까지 추가 베팅 없이 두 장을 다 볼 수 있을 때(예: 콜하면 올인이 될 때)뿐이다. 이 숫자가 콜할지 정하는 재료가 된다. 다음 편에서 이 숫자를 팟 크기와 비교한다.</p>
+<p>예시 핸드에 적용하면 플러시 아웃츠 9장은 턴에서 약 18%, 리버까지 약 36%다. 다만 ×4 값을 한 번의 콜 판단에 그대로 쓸 수 있는 건, 리버까지 추가 베팅 없이 두 장을 다 볼 수 있을 때(예: 콜하면 올인이 될 때)뿐이다. 이 18%와 36%가 콜할지 정하는 재료가 된다. 다음 편에서 이 숫자를 팟 크기와 비교한다.</p>
 <h2>스스로 점검</h2>
 <p>답을 먼저 떠올려 본 뒤 펼쳐 보자.</p>
 <details>
@@ -420,14 +424,14 @@ th{background:var(--code-bg);font-weight:700}
 </details>
 
 <h2>정리: 확률은 상대 핸드와 같이 센다</h2>
-<p>외워둘 확률 몇 개로 시작 카드와 플랍의 감을 잡고, 아웃츠를 세서 2와 4의 법칙으로 완성 확률을 어림한다. 다만 그 확률은 내가 이길 확률이 아니라 내 핸드가 완성될 확률이다. 같은 T♠9♠가 상대에 따라 38.6%에서 18.3%까지 움직인 것처럼, 에쿼티는 상대 핸드와 함께 셀 때만 의미가 있다. 다음 편에서는 이 확률을 팟 오즈, 기대값, 임플라이드 오즈와 맞대어 콜할지 정한다.</p>
+<p>외워둘 확률 몇 개로 시작 카드와 플랍의 감을 잡고, 아웃츠를 세서 2와 4의 법칙으로 완성 확률을 어림한다. 다만 그 확률은 내가 이길 확률이 아니라 내 핸드가 완성될 확률이다. 같은 T♠9♠가 상대에 따라 38.6%에서 18.3%까지 움직인 것처럼, 에쿼티는 상대 핸드와 함께 셀 때만 의미가 있다. <a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-call-decision/">다음 편</a>에서는 이 확률을 팟 오즈, 기대값, 임플라이드 오즈와 맞대어 콜할지 정한다.</p>
 <h2>포커 수학 시리즈</h2>
 <ol>
 <li>포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙 (이 글)</li>
-<li>콜할까 폴드할까: 팟 오즈, 기대값, 임플라이드 오즈</li>
-<li>상대 핸드 범위 세기: 콤보</li>
-<li>블러프의 수학: 손익분기 폴드율과 블러프 대 밸류 비율</li>
-<li>스택과 자금 관리: SPR, 빅블라인드 기준 스택, 뱅크롤</li>
+<li><a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-call-decision/">콜할까 폴드할까: 팟 오즈, 기대값, 임플라이드 오즈</a></li>
+<li><a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-hand-combos/">상대 핸드 범위 세기: 콤보</a></li>
+<li><a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-bluff/">블러프의 수학: 손익분기 폴드율과 블러프 대 밸류 비율</a></li>
+<li><a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-stack-bankroll/">스택과 자금 관리: SPR, 빅블라인드 기준 스택, 뱅크롤</a></li>
 </ol>
 <hr>
 <p><strong>글쓴이 HanSungLin</strong> · TypeScript·Node.js 백엔드 개발자입니다. 편집 원칙은 <a href="https://sungrinhan.github.io/dev-notes/about/">소개 페이지</a>에 있고, 틀린 내용은 <a href="https://github.com/Sungrinhan/dev-notes/issues">GitHub 이슈</a>로 알려 주세요. 다른 글은 <a href="https://sungrinhan.github.io/dev-notes/">dev-notes 글 목록</a>에서 볼 수 있습니다. 이 글은 TryBluff 채널 유튜브 영상의 설명과 챕터 목록을 바탕으로 정리한 노트입니다. 예시 플랍(K♠6♠2♦)과 그 뒤의 진행은 계산을 위해 정한 것입니다. 주요 수치는 직접 실행한 TypeScript 코드(Node.js 24)로 계산했고, 나머지는 본문에 식을 적은 손계산입니다. 학습용 정리이며 어떤 전략도 수익을 보장하지 않습니다.</p><!--bs-body:end-->

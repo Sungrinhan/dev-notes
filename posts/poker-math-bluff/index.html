@@ -9,8 +9,8 @@
 <meta name="description" content="플러시 드로우가 빗나간 T♠9♠로 리버에서 블러프할 때 필요한 손익분기 폴드율, 폴드 에쿼티, 베팅 크기별 블러프 대 밸류 비율을 정리하고 TypeScript로 직접 계산한 학습 노트입니다.">
 <link rel="canonical" href="https://sungrinhan.github.io/dev-notes/posts/poker-math-bluff/">
 <meta name="author" content="HanSungLin">
-<meta name="blog-source-sha256" content="bad88b6c41bf4b772990fcf37aca21db595a401f19a43312092c11e51256213c">
-<meta name="blog-body-sha256" content="430c39ee14ce374d09d7c45d6f2a670690945be9f60b3bab4eddcd3b9a7c311e">
+<meta name="blog-source-sha256" content="6e8c4fe6c9221250ba87bae23570990e403acc68ecc3f19677565a83807cacc9">
+<meta name="blog-body-sha256" content="f2280ac52031a3ad80264be2dea103b1fbe8b3cc95fcbfa9e71746837222d18c">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:title" content="블러프의 수학: 손익분기 폴드율과 블러프 대 밸류 비율">
@@ -27,7 +27,7 @@
 <meta name="twitter:title" content="블러프의 수학: 손익분기 폴드율과 블러프 대 밸류 비율">
 <meta name="twitter:description" content="플러시 드로우가 빗나간 T♠9♠로 리버에서 블러프할 때 필요한 손익분기 폴드율, 폴드 에쿼티, 베팅 크기별 블러프 대 밸류 비율을 정리하고 TypeScript로 직접 계산한 학습 노트입니다.">
 <meta name="twitter:image" content="https://sungrinhan.github.io/dev-notes/posts/poker-math-bluff/hero.webp">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "블러프의 수학: 손익분기 폴드율과 블러프 대 밸류 비율", "description": "플러시 드로우가 빗나간 T♠9♠로 리버에서 블러프할 때 필요한 손익분기 폴드율, 폴드 에쿼티, 베팅 크기별 블러프 대 밸류 비율을 정리하고 TypeScript로 직접 계산한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/poker-math-bluff/hero.webp", "datePublished": "2026-12-11", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 1215, "keywords": "포커, 포커 수학, 블러프, 폴드 에쿼티, 베팅 크기", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/poker-math-bluff/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "블러프의 수학: 손익분기 폴드율과 블러프 대 밸류 비율", "description": "플러시 드로우가 빗나간 T♠9♠로 리버에서 블러프할 때 필요한 손익분기 폴드율, 폴드 에쿼티, 베팅 크기별 블러프 대 밸류 비율을 정리하고 TypeScript로 직접 계산한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/poker-math-bluff/hero.webp", "datePublished": "2026-12-11", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 1218, "keywords": "포커, 포커 수학, 블러프, 폴드 에쿼티, 베팅 크기", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/poker-math-bluff/"}}</script>
 <style>
 :root{--bg:#fafaf9;--surface:#fff;--text:#1c1917;--muted:#57534e;--soft:#78716c;--accent:#0f766e;--accent-soft:#ccfbf1;--accent-deep:#115e59;--border:#e7e5e4;--code-bg:#f5f5f4;--warn:#b91c1c;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04)}
 @media (prefers-color-scheme:dark){:root{--bg:#18181b;--surface:#27272a;--text:#fafafa;--muted:#a1a1aa;--soft:#92929c;--accent:#2dd4bf;--accent-soft:#134e4a;--accent-deep:#99f6e4;--border:#3f3f46;--code-bg:#1f1f23;--warn:#fca5a5;--shadow:0 1px 3px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.3)}}
@@ -102,7 +102,7 @@ th{background:var(--code-bg);font-weight:700}
 </ul>
 </blockquote>
 <h2>먼저 알아 둘 용어</h2>
-<p>게임 진행과 족보 같은 기본 용어는 1편의 용어 표에 있다. 이 글에서 쓰는 주요 용어는 다음과 같다.</p>
+<p>게임 진행과 족보 같은 기본 용어는 <a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/">1편의 용어 표</a>에 있다. 이 글에서 쓰는 주요 용어는 다음과 같다.</p>
 <div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
 <thead>
 <tr>
@@ -149,7 +149,7 @@ th{background:var(--code-bg);font-weight:700}
 </tr>
 <tr>
 <td>노 페어(하이 카드)</td>
-<td>원 페어 이상의 족보가 없는 가장 낮은 족보. 가장 높은 카드부터 차례로 비교해 승부를 가린다</td>
+<td>원 페어도 안 되는, 가장 낮은 족보. 가장 높은 카드부터 차례로 비교해 승부를 가린다</td>
 </tr>
 <tr>
 <td>미들 페어</td>
@@ -158,7 +158,7 @@ th{background:var(--code-bg);font-weight:700}
 </tbody>
 </table></div>
 <h2>리버의 상황</h2>
-<p>예시 핸드를 이어 간다. 플랍 K♠6♠2♦, 팟 100달러에 상대가 50달러를 베팅했고, 콜한 뒤에도 두 사람 모두 칩이 400달러 이상 남아 있다. 2편에서 본 대로 턴 한 장만 보는 콜은 그 자체로는 -11.70달러지만, 맞았을 때 더 받을 돈(임플라이드 오즈)을 보고 콜했다고 하자. 팟은 200달러가 됐다. 턴은 4♣, 리버는 3♥로 스페이드가 나오지 않았고, 턴은 둘 다 체크했고, 리버에서도 상대가 먼저 체크했다. 보드는 K♠6♠2♦4♣3♥이고, 내 최선의 다섯 장은 K-T-9-6-4, 즉 노 페어(K 하이)다.</p>
+<p>예시 핸드를 이어 간다. 플랍 K♠6♠2♦, 팟 100달러에 상대가 50달러를 베팅했고, 콜한 뒤에도 두 사람 모두 칩이 400달러 이상 남아 있다. <a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-call-decision/">2편</a>에서 본 대로 턴 한 장만 보는 콜은 그 자체로는 -11.70달러지만, 맞았을 때 더 받을 돈(임플라이드 오즈)을 보고 콜했다고 하자. 팟은 200달러가 됐다. 턴은 4♣, 리버는 3♥로 스페이드가 나오지 않았다. 턴은 둘 다 체크했고, 리버에서도 상대가 먼저 체크했다. 보드는 K♠6♠2♦4♣3♥이고, 내 최선의 다섯 장은 K-T-9-6-4, 즉 노 페어(K 하이)다.</p>
 <p>체크하면 쇼다운에서 거의 확실히 진다. 이 팟을 가져오는 유일한 방법은 베팅으로 상대를 폴드시키는 것이다. 그러면 질문은 "상대가 얼마나 자주 폴드해야 이 블러프가 손해가 아닌가"가 된다. 수치는 <a href="https://github.com/Sungrinhan/dev-notes/blob/main/code/pokerMath.ts">pokerMath.ts</a>로 계산했다.</p>
 <h2>규칙 9: 손익분기 폴드율과 폴드 에쿼티</h2>
 <p>블러프는 두 결과뿐이다. 상대가 폴드하면 팟 P를 얻고, 콜하면 베팅 B를 잃는다. 상대가 폴드할 확률을 F라고 하면 다음과 같다.</p>
@@ -245,7 +245,7 @@ th{background:var(--code-bg);font-weight:700}
 </tbody>
 </table></div>
 <p>베팅이 클수록 상대가 콜하려면 더 많이 이겨야 하므로, 내 범위에 블러프를 더 넣을 수 있다. 그래도 B / (P + 2B)는 어떤 크기로 베팅해도 50%에 다가갈 뿐 넘지 않으므로, 블러프가 밸류보다 많아지지는 않는다.</p>
-<p>3편의 콤보 셈이 여기서 쓰인다. 리버에서 팟 크기로 베팅할 밸류 콤보가 12개라면, 블러프는 6콤보면 된다. 빗나간 플러시 드로우는 블러프 후보로 좋다. 체크해서 쇼다운까지 가면 거의 이길 수 없는 핸드라, 베팅으로 바꿔도 잃는 쇼다운 가치가 없기 때문이다. 반대로 미들 페어(예시 보드에서는 6 페어)처럼 체크하면 가끔 이기는 핸드를 블러프로 쓰면 그 승리를 버리게 된다.</p>
+<p><a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-hand-combos/">3편</a>의 콤보 셈이 여기서 쓰인다. 리버에서 팟 크기로 베팅할 밸류 콤보가 12개라면, 블러프는 6콤보면 된다. 빗나간 플러시 드로우는 블러프 후보로 좋다. 체크해서 쇼다운까지 가면 거의 이길 수 없는 핸드라, 베팅으로 바꿔도 잃는 쇼다운 가치가 없기 때문이다. 반대로 미들 페어(예시 보드에서는 6 페어)처럼 체크하면 가끔 이기는 핸드를 블러프로 쓰면 그 승리를 버리게 된다.</p>
 <p>이 비율은 상대가 최선으로 대응한다고 가정한 기준점이다. 상대가 지나치게 많이 폴드한다면 블러프를 늘리고, 거의 폴드하지 않는다면 블러프를 줄이는 것이 낫다. 규칙 9의 손익분기 폴드율이 그 판단의 기준이 된다.</p>
 <h2>스스로 점검</h2>
 <p>답을 먼저 떠올려 본 뒤 펼쳐 보자.</p>
@@ -265,14 +265,14 @@ th{background:var(--code-bg);font-weight:700}
 </details>
 
 <h2>정리: 블러프도 계산한다</h2>
-<p>블러프는 감이나 용기보다 수식에 가깝다. 한 번의 블러프는 손익분기 폴드율 B / (P + B)로 판단하고, 베팅 범위 전체는 블러프 비율 B / (P + 2B)로 설계한다. 두 식 모두 팟과 베팅의 비율만으로 정해진다. 그런데 베팅할 수 있는 크기에는 한계가 있다. 남은 스택이다. 5편에서는 스택과 팟의 비율(SPR), 빅블라인드 기준 스택, 그리고 이 모든 계산을 오래 이어가기 위한 뱅크롤 관리를 다룬다.</p>
+<p>블러프는 감이나 용기보다 수식에 가깝다. 한 번의 블러프는 손익분기 폴드율 B / (P + B)로 판단하고, 베팅 범위 전체는 블러프 비율 B / (P + 2B)로 설계한다. 두 식 모두 팟과 베팅의 비율만으로 정해진다. 그런데 베팅할 수 있는 크기에는 한계가 있다. 남은 스택이다. <a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-stack-bankroll/">5편</a>에서는 스택과 팟의 비율(SPR), 빅블라인드 기준 스택, 그리고 이 모든 계산을 오래 이어가기 위한 뱅크롤 관리를 다룬다.</p>
 <h2>포커 수학 시리즈</h2>
 <ol>
-<li>포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙</li>
-<li>콜할까 폴드할까: 팟 오즈, 기대값, 임플라이드 오즈</li>
-<li>상대 핸드 범위 세기: 콤보</li>
+<li><a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/">포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙</a></li>
+<li><a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-call-decision/">콜할까 폴드할까: 팟 오즈, 기대값, 임플라이드 오즈</a></li>
+<li><a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-hand-combos/">상대 핸드 범위 세기: 콤보</a></li>
 <li>블러프의 수학: 손익분기 폴드율과 블러프 대 밸류 비율 (이 글)</li>
-<li>스택과 자금 관리: SPR, 빅블라인드 기준 스택, 뱅크롤</li>
+<li><a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-stack-bankroll/">스택과 자금 관리: SPR, 빅블라인드 기준 스택, 뱅크롤</a></li>
 </ol>
 <hr>
 <p><strong>글쓴이 HanSungLin</strong> · TypeScript·Node.js 백엔드 개발자입니다. 편집 원칙은 <a href="https://sungrinhan.github.io/dev-notes/about/">소개 페이지</a>에 있고, 틀린 내용은 <a href="https://github.com/Sungrinhan/dev-notes/issues">GitHub 이슈</a>로 알려 주세요. 다른 글은 <a href="https://sungrinhan.github.io/dev-notes/">dev-notes 글 목록</a>에서 볼 수 있습니다. 이 글은 TryBluff 채널 유튜브 영상의 설명과 챕터 목록을 바탕으로 정리한 노트입니다. 예시 플랍(K♠6♠2♦)과 그 뒤의 진행은 계산을 위해 정한 것입니다. 주요 수치는 직접 실행한 TypeScript 코드(Node.js 24)로 계산했고, 나머지는 본문에 식을 적은 손계산입니다. 학습용 정리이며 어떤 전략도 수익을 보장하지 않습니다.</p><!--bs-body:end-->
