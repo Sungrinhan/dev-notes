@@ -9,8 +9,8 @@
 <meta name="description" content="플러시 드로우가 빗나간 T♠9♠로 리버에서 블러프할 때 필요한 손익분기 폴드율, 폴드 에쿼티, 베팅 크기별 블러프 대 밸류 비율을 정리하고 TypeScript로 직접 계산한 학습 노트입니다.">
 <link rel="canonical" href="https://sungrinhan.github.io/dev-notes/posts/poker-math-bluff/">
 <meta name="author" content="HanSungLin">
-<meta name="blog-source-sha256" content="6e8c4fe6c9221250ba87bae23570990e403acc68ecc3f19677565a83807cacc9">
-<meta name="blog-body-sha256" content="f2280ac52031a3ad80264be2dea103b1fbe8b3cc95fcbfa9e71746837222d18c">
+<meta name="blog-source-sha256" content="2b60775d56ea3856566ce77cdc48605a46343ba80c7db6d05b2535c43333824d">
+<meta name="blog-body-sha256" content="4c928e3f5370844b0f523c3b72c2f9b48398ad1f14911713f91e6f75e022cafc">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:title" content="블러프의 수학: 손익분기 폴드율과 블러프 대 밸류 비율">
@@ -27,7 +27,7 @@
 <meta name="twitter:title" content="블러프의 수학: 손익분기 폴드율과 블러프 대 밸류 비율">
 <meta name="twitter:description" content="플러시 드로우가 빗나간 T♠9♠로 리버에서 블러프할 때 필요한 손익분기 폴드율, 폴드 에쿼티, 베팅 크기별 블러프 대 밸류 비율을 정리하고 TypeScript로 직접 계산한 학습 노트입니다.">
 <meta name="twitter:image" content="https://sungrinhan.github.io/dev-notes/posts/poker-math-bluff/hero.webp">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "블러프의 수학: 손익분기 폴드율과 블러프 대 밸류 비율", "description": "플러시 드로우가 빗나간 T♠9♠로 리버에서 블러프할 때 필요한 손익분기 폴드율, 폴드 에쿼티, 베팅 크기별 블러프 대 밸류 비율을 정리하고 TypeScript로 직접 계산한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/poker-math-bluff/hero.webp", "datePublished": "2026-12-11", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 1218, "keywords": "포커, 포커 수학, 블러프, 폴드 에쿼티, 베팅 크기", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/poker-math-bluff/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "블러프의 수학: 손익분기 폴드율과 블러프 대 밸류 비율", "description": "플러시 드로우가 빗나간 T♠9♠로 리버에서 블러프할 때 필요한 손익분기 폴드율, 폴드 에쿼티, 베팅 크기별 블러프 대 밸류 비율을 정리하고 TypeScript로 직접 계산한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/poker-math-bluff/hero.webp", "datePublished": "2026-12-11", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 2415, "keywords": "포커, 포커 수학, 블러프, 폴드 에쿼티, 베팅 크기", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/poker-math-bluff/"}}</script>
 <style>
 :root{--bg:#fafaf9;--surface:#fff;--text:#1c1917;--muted:#57534e;--soft:#78716c;--accent:#0f766e;--accent-soft:#ccfbf1;--accent-deep:#115e59;--border:#e7e5e4;--code-bg:#f5f5f4;--warn:#b91c1c;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04)}
 @media (prefers-color-scheme:dark){:root{--bg:#18181b;--surface:#27272a;--text:#fafafa;--muted:#a1a1aa;--soft:#92929c;--accent:#2dd4bf;--accent-soft:#134e4a;--accent-deep:#99f6e4;--border:#3f3f46;--code-bg:#1f1f23;--warn:#fca5a5;--shadow:0 1px 3px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.3)}}
@@ -88,7 +88,7 @@ th{background:var(--code-bg);font-weight:700}
 <p class="kicker">포커 수학 시리즈 4편</p>
 <h1>블러프의 수학: 손익분기 폴드율과 블러프 대 밸류 비율</h1>
 <p class="dek">플러시 드로우가 빗나간 T♠9♠로 리버에서 블러프할 때 필요한 손익분기 폴드율, 폴드 에쿼티, 베팅 크기별 블러프 대 밸류 비율을 정리하고 TypeScript로 직접 계산한 학습 노트입니다.</p>
-<p class="byline"><strong>HanSungLin</strong> &middot; 2026-12-11 &middot; 읽는 데 6분</p>
+<p class="byline"><strong>HanSungLin</strong> &middot; 2026-12-11 &middot; 읽는 데 12분</p>
 </header>
 <figure class="hero"><img src="hero.webp" alt="T♠9♠와 보드 K♠6♠2♦ 카드 그림, 그리고 블러프 손익분기 폴드율이 1/2 팟 33.3%, 팟 50.0%, 2배 팟 66.7%라는 막대 차트" width="1200" height="630" fetchpriority="high"></figure>
 <!--bs-body:start--><p>1~3편은 상대의 베팅을 받는 쪽에서 계산했다. 이번에는 자리를 바꾼다. 플러시 드로우가 리버까지 빗나가면 T♠9♠는 노 페어로 거의 이길 수 없다. 남은 선택은 체크하고 포기하거나, 베팅해서 상대를 폴드시키는 것이다. 이 글은 유튜브 TryBluff 채널의 영상 <a href="https://www.youtube.com/watch?v=fnmBnDJOvLs">「All the Poker Math You Need Fits on One Page (13 Rules)」</a>의 챕터 목록 중 규칙 9~10을 주제로 삼은 노트다. 식의 유도와 예시는 직접 정리했다. 블러프가 본전이 되는 폴드율과, 베팅에 블러프를 얼마나 섞을지를 다룬다.</p>
@@ -99,6 +99,7 @@ th{background:var(--code-bg);font-weight:700}
 <li>폴드 에쿼티는 상대가 폴드해서 내가 얻는 몫이다. 리버에는 이길 카드가 남지 않아서 블러프의 가치가 전부 폴드 에쿼티에서 나온다.</li>
 <li>콜하는 쪽의 필요 승률은 베팅 / (팟 + 2 × 베팅)이다. 내 베팅 범위에서 블러프 비율을 이 값에 맞추면 상대가 콜하든 폴드하든 같은 기대값을 얻는다.</li>
 <li>그 비율을 블러프 대 밸류로 쓰면 1/2 팟은 1 : 3, 팟은 1 : 2, 2배 팟은 1 : 1.5다. 베팅이 클수록 블러프를 더 섞을 수 있다.</li>
+<li>콜하는 쪽은 최소 방어 빈도 팟 / (팟 + 베팅)만큼은 버텨야 한다. 턴의 세미 블러프는 콜을 받아도 에쿼티가 남아, 단순화한 예시에서는 폴드율 8.3%만 넘어도 0보다 낫고 27.1%를 넘으면 체크보다 낫다.</li>
 </ul>
 </blockquote>
 <h2>먼저 알아 둘 용어</h2>
@@ -155,6 +156,10 @@ th{background:var(--code-bg);font-weight:700}
 <td>미들 페어</td>
 <td>손패 한 장이 보드에서 두 번째로 높은 카드와 짝을 이룬 원 페어. 보드 K♠6♠2♦에서는 6 페어</td>
 </tr>
+<tr>
+<td>최소 방어 빈도(MDF)</td>
+<td>상대의 베팅을 받았을 때 폴드하지 않고 콜이나 레이즈로 버텨야 하는 최소 비율. 팟 / (팟 + 베팅)</td>
+</tr>
 </tbody>
 </table></div>
 <h2>리버의 상황</h2>
@@ -166,6 +171,29 @@ th{background:var(--code-bg);font-weight:700}
 <p>EV(블러프) = F × P - (1 - F) × B</p>
 </blockquote>
 <p>이것이 0이 되는 F가 손익분기 폴드율이다. 풀면 F = B / (P + B)다.</p>
+<figure class="blog-chart">
+<svg viewbox="0 0 560 300" role="img" aria-labelledby="p4-tree-title p4-tree-desc">
+  
+  <title id="p4-tree-title">리버 블러프 한 번의 두 가지 결과</title>
+  <desc id="p4-tree-desc">팟 200달러에 100달러를 블러프하면, 상대가 폴드할 때 팟 200달러를 얻고 콜할 때 베팅 100달러를 잃는다. 두 결과의 기대값이 0이 되는 폴드율은 100 / (200 + 100) = 33.3%다.</desc>
+  <rect x="8" y="98" width="176" height="92" rx="12" fill="#e7e5e4"></rect>
+  <text x="96" y="132" text-anchor="middle" font-size="21" font-weight="700" fill="#1c1917">리버 블러프</text>
+  <text x="96" y="164" text-anchor="middle" font-size="19" fill="#1c1917">팟 200, 베팅 100</text>
+  <line x1="184" y1="126" x2="244" y2="58" stroke="currentColor" stroke-width="2.5"></line>
+  <line x1="184" y1="162" x2="244" y2="230" stroke="currentColor" stroke-width="2.5"></line>
+  <rect x="244" y="14" width="308" height="88" rx="12" fill="#d1f2dc"></rect>
+  <text x="398" y="50" text-anchor="middle" font-size="21" font-weight="700" fill="#1c1917">상대 폴드 (확률 F)</text>
+  <text x="398" y="84" text-anchor="middle" font-size="21" fill="#1c1917">+200달러</text>
+  <rect x="244" y="186" width="308" height="88" rx="12" fill="#fbd5d5"></rect>
+  <text x="398" y="222" text-anchor="middle" font-size="21" font-weight="700" fill="#1c1917">상대 콜 (확률 1 - F)</text>
+  <text x="398" y="256" text-anchor="middle" font-size="21" fill="#1c1917">-100달러</text>
+  <text x="96" y="232" text-anchor="middle" font-size="18" fill="currentColor">본전 폴드율</text>
+  <text x="96" y="258" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">100 / 300</text>
+  <text x="96" y="284" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">= 33.3%</text>
+</svg>
+<figcaption>리버 블러프는 결과가 둘뿐이다. 폴드하면 팟을 얻고, 콜하면 베팅을 잃는다. 두 결과가 맞먹는 폴드율이 손익분기 폴드율이다.</figcaption>
+</figure>
+
 <div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
 <thead>
 <tr>
@@ -205,6 +233,13 @@ th{background:var(--code-bg);font-weight:700}
 <p>예시에서 100달러를 베팅하면 상대가 세 번에 한 번 이상 폴드해야 한다. 상대가 실제로 40% 폴드한다면 EV는 0.4 × 200 - 0.6 × 100 = +20달러다.</p>
 <p>이때 상대의 폴드로 얻는 몫을 폴드 에쿼티(fold equity)라고 한다. 리버에는 더 나올 카드가 없으니, 리버 블러프의 가치는 전부 폴드 에쿼티다. 반면 플랍이나 턴에서 드로우를 들고 베팅하면(세미 블러프) 상대가 폴드하지 않아도 1편의 에쿼티가 남는다. 그래서 같은 폴드율이라도 드로우를 들고 일찍 베팅하는 쪽이 리버 블러프보다 덜 위험하다.</p>
 <p>이 표는 2편의 팟 오즈 표와 짝을 이룬다. 1/2 팟 베팅은 콜하는 쪽에게 25%의 승률을 요구하고, 블러프하는 쪽에게는 33.3%의 폴드율을 요구한다.</p>
+<h3>예제: 팟 80달러에 60달러 블러프</h3>
+<ol>
+<li>팟 P는 80달러, 베팅 B는 60달러다. 팟의 3/4을 거는 베팅이다.</li>
+<li>손익분기 폴드율은 60 / (80 + 60) = 42.9%다. 위 표의 3/4 팟 값과 같다.</li>
+<li>상대가 절반(50%)을 폴드한다면 EV = 0.5 × 80 - 0.5 × 60 = +10달러다.</li>
+</ol>
+<p>답: 상대가 42.9%보다 자주 폴드하면 이득이고, 50%를 폴드하는 상대에게는 한 번에 평균 10달러를 번다.</p>
 <h2>규칙 10: 블러프 대 밸류 비율</h2>
 <p>손익분기 폴드율은 블러프 한 번의 계산이다. 하지만 상대는 내 베팅이 블러프인지 모른다. 내가 리버에서 베팅하는 핸드 전체, 즉 베팅 범위 안에는 이기는 핸드(밸류)와 지는 핸드(블러프)가 섞여 있다. 블러프 대 밸류 비율은 이 둘을 어떤 비율로 섞을지 정한다.</p>
 <p>출발점은 콜하는 상대의 계산이다. 상대가 콜하면 B를 내고 P + B를 가져갈 수 있다. 승률을 p라 하면 p × (P + B) = (1 - p) × B일 때 본전이므로, 풀면 필요한 승률은 p = B / (P + 2B)다. 2편의 팟 오즈 식과 같은 식이다. 여기서는 상대의 콜 핸드가 내 블러프는 이기고 밸류에는 진다고 가정한다(블러프 캐처). 그러면 상대가 내 베팅에 콜해서 이기는 경우는 내가 블러프일 때뿐이다. 그래서 내 베팅 범위의 블러프 비율을 이 값에 정확히 맞추면 상대는 콜해도 폴드해도 같은 EV를 얻는다. 상대가 콜을 늘리든 폴드를 늘리든 나를 이용할 수 없게 된다.</p>
@@ -245,8 +280,241 @@ th{background:var(--code-bg);font-weight:700}
 </tbody>
 </table></div>
 <p>베팅이 클수록 상대가 콜하려면 더 많이 이겨야 하므로, 내 범위에 블러프를 더 넣을 수 있다. 그래도 B / (P + 2B)는 어떤 크기로 베팅해도 50%에 다가갈 뿐 넘지 않으므로, 블러프가 밸류보다 많아지지는 않는다.</p>
+<figure class="blog-chart">
+<svg viewbox="0 0 560 368" role="img" aria-labelledby="p4-curve-title p4-curve-desc">
+  
+  <title id="p4-curve-title">베팅 크기에 따른 손익분기 폴드율과 블러프 비율</title>
+  <desc id="p4-curve-desc">가로축은 팟 대비 베팅 크기 0배에서 3배, 세로축은 퍼센트다. 손익분기 폴드율 B / (P + B)는 1/2 팟 33.3%, 팟 50.0%, 2배 팟 66.7%, 3배 팟 75.0%로 오른다. 블러프 비율 B / (P + 2B)는 1/2 팟 25.0%, 팟 33.3%, 2배 팟 40.0%, 3배 팟 42.9%로 오르지만 50%를 넘지 않는다.</desc>
+  <line x1="66" y1="300.0" x2="530" y2="300.0" stroke="currentColor" opacity="0.1"></line>
+  <text x="58" y="305.0" text-anchor="end" font-size="17" fill="currentColor" opacity="0.8">0%</text>
+  <line x1="66" y1="246.5" x2="530" y2="246.5" stroke="currentColor" opacity="0.1"></line>
+  <text x="58" y="251.5" text-anchor="end" font-size="17" fill="currentColor" opacity="0.8">20%</text>
+  <line x1="66" y1="193.0" x2="530" y2="193.0" stroke="currentColor" opacity="0.1"></line>
+  <text x="58" y="198.0" text-anchor="end" font-size="17" fill="currentColor" opacity="0.8">40%</text>
+  <line x1="66" y1="139.5" x2="530" y2="139.5" stroke="currentColor" opacity="0.1"></line>
+  <text x="58" y="144.5" text-anchor="end" font-size="17" fill="currentColor" opacity="0.8">60%</text>
+  <line x1="66" y1="86.0" x2="530" y2="86.0" stroke="currentColor" opacity="0.1"></line>
+  <text x="58" y="91.0" text-anchor="end" font-size="17" fill="currentColor" opacity="0.8">80%</text>
+  <text x="66.0" y="320" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.8">0</text>
+  <text x="143.3" y="320" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.8">1/2</text>
+  <text x="220.7" y="320" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.8">1</text>
+  <text x="375.3" y="320" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.8">2</text>
+  <text x="530.0" y="320" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.8">3</text>
+  <text x="298.0" y="342" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.8">베팅 크기 (팟의 몇 배)</text>
+  <line x1="66" y1="166.2" x2="530" y2="166.2" stroke="currentColor" opacity="0.45"></line>
+  <text x="530" y="160.2" text-anchor="end" font-size="16" fill="currentColor" opacity="0.75">블러프 비율의 상한 50%</text>
+  <path d="M66.0,300.0 L73.7,287.3 L81.5,275.7 L89.2,265.1 L96.9,255.4 L104.7,246.5 L112.4,238.3 L120.1,230.6 L127.9,223.6 L135.6,217.0 L143.3,210.8 L151.1,205.1 L158.8,199.7 L166.5,194.6 L174.3,189.9 L182.0,185.4 L189.7,181.1 L197.5,177.1 L205.2,173.3 L212.9,169.7 L220.7,166.2 L228.4,163.0 L236.1,159.9 L243.9,156.9 L251.6,154.1 L259.3,151.4 L267.1,148.8 L274.8,146.3 L282.5,144.0 L290.3,141.7 L298.0,139.5 L305.7,137.4 L313.5,135.4 L321.2,133.4 L328.9,131.6 L336.7,129.8 L344.4,128.0 L352.1,126.4 L359.9,124.7 L367.6,123.2 L375.3,121.7 L383.1,120.2 L390.8,118.8 L398.5,117.4 L406.3,116.1 L414.0,114.8 L421.7,113.6 L429.5,112.4 L437.2,111.2 L444.9,110.0 L452.7,108.9 L460.4,107.9 L468.1,106.8 L475.9,105.8 L483.6,104.8 L491.3,103.8 L499.1,102.9 L506.8,102.0 L514.5,101.1 L522.3,100.2 L530.0,99.4" fill="none" stroke="#f97316" stroke-width="3"></path>
+  <path d="M66.0,300.0 L73.7,287.8 L81.5,277.7 L89.2,269.1 L96.9,261.8 L104.7,255.4 L112.4,249.8 L120.1,244.9 L127.9,240.6 L135.6,236.6 L143.3,233.1 L151.1,229.9 L158.8,227.0 L166.5,224.4 L174.3,222.0 L182.0,219.8 L189.7,217.7 L197.5,215.8 L205.2,214.0 L212.9,212.4 L220.7,210.8 L228.4,209.4 L236.1,208.0 L243.9,206.8 L251.6,205.6 L259.3,204.5 L267.1,203.4 L274.8,202.4 L282.5,201.4 L290.3,200.5 L298.0,199.7 L305.7,198.9 L313.5,198.1 L321.2,197.4 L328.9,196.6 L336.7,196.0 L344.4,195.3 L352.1,194.7 L359.9,194.1 L367.6,193.5 L375.3,193.0 L383.1,192.5 L390.8,192.0 L398.5,191.5 L406.3,191.0 L414.0,190.6 L421.7,190.1 L429.5,189.7 L437.2,189.3 L444.9,188.9 L452.7,188.5 L460.4,188.2 L468.1,187.8 L475.9,187.5 L483.6,187.1 L491.3,186.8 L499.1,186.5 L506.8,186.2 L514.5,185.9 L522.3,185.6 L530.0,185.4" fill="none" stroke="#38bdf8" stroke-width="3"></path>
+  <circle cx="143.3" cy="210.8" r="4.5" fill="#f97316"></circle>
+  <text x="143.3" y="198.8" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">33.3%</text>
+  <circle cx="143.3" cy="233.1" r="4.5" fill="#38bdf8"></circle>
+  <text x="143.3" y="257.1" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">25.0%</text>
+  <circle cx="220.7" cy="166.2" r="4.5" fill="#f97316"></circle>
+  <text x="220.7" y="154.2" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">50.0%</text>
+  <circle cx="220.7" cy="210.8" r="4.5" fill="#38bdf8"></circle>
+  <text x="220.7" y="234.8" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">33.3%</text>
+  <circle cx="375.3" cy="121.7" r="4.5" fill="#f97316"></circle>
+  <text x="375.3" y="109.7" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">66.7%</text>
+  <circle cx="375.3" cy="193.0" r="4.5" fill="#38bdf8"></circle>
+  <text x="375.3" y="217.0" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">40.0%</text>
+  <rect x="8" y="18" width="18" height="5" fill="#f97316"></rect><text x="34" y="25" font-size="17" fill="currentColor">손익분기 폴드율 B / (P + B)</text>
+  <rect x="8" y="48" width="18" height="5" fill="#38bdf8"></rect><text x="34" y="55" font-size="17" fill="currentColor">블러프 비율 B / (P + 2B)</text>
+</svg>
+<figcaption>두 곡선 모두 베팅이 커질수록 오르지만 속도가 다르다. 블러프 한 번에 필요한 폴드율(주황)은 100%를 향해 오르고, 범위에 섞을 블러프 비율(파랑)은 50% 아래에 머문다.</figcaption>
+</figure>
+
 <p><a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-hand-combos/">3편</a>의 콤보 셈이 여기서 쓰인다. 리버에서 팟 크기로 베팅할 밸류 콤보가 12개라면, 블러프는 6콤보면 된다. 빗나간 플러시 드로우는 블러프 후보로 좋다. 체크해서 쇼다운까지 가면 거의 이길 수 없는 핸드라, 베팅으로 바꿔도 잃는 쇼다운 가치가 없기 때문이다. 반대로 미들 페어(예시 보드에서는 6 페어)처럼 체크하면 가끔 이기는 핸드를 블러프로 쓰면 그 승리를 버리게 된다.</p>
+<figure class="blog-chart">
+<svg viewbox="0 0 560 210" role="img" aria-labelledby="p4-combo-title p4-combo-desc">
+  
+  <title id="p4-combo-title">팟 크기 베팅의 베팅 범위 18콤보 구성</title>
+  <desc id="p4-combo-desc">리버에서 팟 크기로 베팅하는 범위 18콤보 중 밸류가 12콤보, 블러프가 6콤보다. 상대가 콜하면 18번 중 6번, 즉 33.3%를 이기며 이는 팟 크기 베팅에 콜하는 쪽의 필요 승률과 같다.</desc>
+  <rect x="32.0" y="58" width="24.6" height="54" rx="4" fill="#94a3b8"></rect>
+  <rect x="59.6" y="58" width="24.6" height="54" rx="4" fill="#94a3b8"></rect>
+  <rect x="87.1" y="58" width="24.6" height="54" rx="4" fill="#94a3b8"></rect>
+  <rect x="114.7" y="58" width="24.6" height="54" rx="4" fill="#94a3b8"></rect>
+  <rect x="142.2" y="58" width="24.6" height="54" rx="4" fill="#94a3b8"></rect>
+  <rect x="169.8" y="58" width="24.6" height="54" rx="4" fill="#94a3b8"></rect>
+  <rect x="197.3" y="58" width="24.6" height="54" rx="4" fill="#94a3b8"></rect>
+  <rect x="224.9" y="58" width="24.6" height="54" rx="4" fill="#94a3b8"></rect>
+  <rect x="252.4" y="58" width="24.6" height="54" rx="4" fill="#94a3b8"></rect>
+  <rect x="280.0" y="58" width="24.6" height="54" rx="4" fill="#94a3b8"></rect>
+  <rect x="307.6" y="58" width="24.6" height="54" rx="4" fill="#94a3b8"></rect>
+  <rect x="335.1" y="58" width="24.6" height="54" rx="4" fill="#94a3b8"></rect>
+  <rect x="362.7" y="58" width="24.6" height="54" rx="4" fill="#38bdf8"></rect>
+  <rect x="390.2" y="58" width="24.6" height="54" rx="4" fill="#38bdf8"></rect>
+  <rect x="417.8" y="58" width="24.6" height="54" rx="4" fill="#38bdf8"></rect>
+  <rect x="445.3" y="58" width="24.6" height="54" rx="4" fill="#38bdf8"></rect>
+  <rect x="472.9" y="58" width="24.6" height="54" rx="4" fill="#38bdf8"></rect>
+  <rect x="500.4" y="58" width="24.6" height="54" rx="4" fill="#38bdf8"></rect>
+  <text x="197.3" y="44" text-anchor="middle" font-size="19" font-weight="700" fill="currentColor">밸류 12콤보 (66.7%)</text>
+  <text x="445.3" y="44" text-anchor="middle" font-size="19" font-weight="700" fill="currentColor">블러프 6콤보 (33.3%)</text>
+  <text x="280" y="148" text-anchor="middle" font-size="19" fill="currentColor">콜하면 이기는 경우는 블러프뿐: 6 / 18 = 33.3%</text>
+  <text x="280" y="180" text-anchor="middle" font-size="17" class="chart-muted" fill="#4b5563">팟 크기 베팅에 콜하는 쪽의 필요 승률과 같다</text>
+</svg>
+<figcaption>팟 크기 베팅의 범위를 콤보 단위로 그렸다. 칸 하나가 1콤보이고, 회색은 밸류, 파랑은 블러프다(그림 2의 블러프 비율과 같은 색). 블러프를 3분의 1로 맞추면 상대의 콜은 정확히 본전이 된다.</figcaption>
+</figure>
+
 <p>이 비율은 상대가 최선으로 대응한다고 가정한 기준점이다. 상대가 지나치게 많이 폴드한다면 블러프를 늘리고, 거의 폴드하지 않는다면 블러프를 줄이는 것이 낫다. 규칙 9의 손익분기 폴드율이 그 판단의 기준이 된다.</p>
+<h3>예제: 1/2 팟과 3/4 팟에서 섞을 블러프</h3>
+<ol>
+<li>1/2 팟 베팅의 블러프 대 밸류는 1 : 3이다. 밸류가 9콤보라면 블러프는 9 / 3 = 3콤보다. 전체 12콤보 중 3콤보는 25.0%로 상대의 필요 승률과 같다.</li>
+<li>3/4 팟 베팅의 블러프 비율은 30.0%다. 밸류가 14콤보일 때 블러프를 x콤보라 하면 x / (14 + x) = 0.3이므로 x = 6이다. 14 / 2.33 = 6으로, 표의 1 : 2.33과 같다.</li>
+<li>같은 14콤보를 1/2 팟으로 베팅한다면 블러프는 14 / 3, 약 4.7콤보까지만 섞을 수 있다.</li>
+</ol>
+<p>답: 1/2 팟(밸류 9콤보)은 블러프 3콤보, 3/4 팟(밸류 14콤보)은 블러프 6콤보다.</p>
+<h2>더 깊게: 최소 방어 빈도와 세미 블러프의 기대값</h2>
+<h3>콜하는 쪽의 기준: 최소 방어 빈도</h3>
+<p>손익분기 폴드율을 상대 입장에서 뒤집으면 최소 방어 빈도(MDF, minimum defense frequency)가 된다. MDF = P / (P + B)로, 베팅을 받은 쪽이 폴드하지 않고 콜이나 레이즈로 버텨야 하는 최소 비율이다. 손익분기 폴드율과 더하면 언제나 100%다.</p>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
+<thead>
+<tr>
+<th>베팅 크기(팟 대비)</th>
+<th>베팅하는 쪽의 손익분기 폴드율</th>
+<th>받는 쪽의 MDF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1/4 팟</td>
+<td>20.0%</td>
+<td>80.0%</td>
+</tr>
+<tr>
+<td>1/2 팟</td>
+<td>33.3%</td>
+<td>66.7%</td>
+</tr>
+<tr>
+<td>3/4 팟</td>
+<td>42.9%</td>
+<td>57.1%</td>
+</tr>
+<tr>
+<td>팟</td>
+<td>50.0%</td>
+<td>50.0%</td>
+</tr>
+<tr>
+<td>2배 팟</td>
+<td>66.7%</td>
+<td>33.3%</td>
+</tr>
+<tr>
+<td>3배 팟</td>
+<td>75.0%</td>
+<td>25.0%</td>
+</tr>
+</tbody>
+</table></div>
+<p>받는 쪽이 MDF보다 적게 버티면, 다시 말해 손익분기 폴드율보다 자주 폴드하면, 베팅하는 쪽은 손에 무엇을 들었든 블러프만으로 이득을 본다. 가장 약한 핸드로 베팅해도 마찬가지다. 그래서 MDF는 콜하는 쪽이 "이 정도는 지켜야 한다"를 정하는 기준이 된다. 다만 MDF는 베팅하는 쪽이 블러프를 충분히 섞는다는 가정 위의 기준이다. 상대가 블러프를 거의 하지 않는다면 MDF보다 많이 폴드해도 손해가 아니다.</p>
+<h3>예제: 팟 200달러에 100달러 베팅을 받았을 때</h3>
+<ol>
+<li>MDF = 200 / (200 + 100) = 66.7%다.</li>
+<li>이 상황에서 내가 들 수 있는 핸드가 30콤보라면, 30 × 2/3 = 20콤보 이상은 콜이나 레이즈로 버텨야 한다.</li>
+<li>10콤보보다 많이 폴드하면 상대는 어떤 두 장으로 베팅해도 이득을 본다.</li>
+</ol>
+<p>답: 세 번 중 두 번 이상은 버텨야 한다.</p>
+<h3>세미 블러프가 덜 위험한 이유를 숫자로</h3>
+<p>규칙 9에서 같은 폴드율이라도 세미 블러프가 리버 블러프보다 덜 위험하다고 했다. 턴으로 돌아가 계산해 보자. 보드 K♠6♠2♦4♣, 팟 200달러이고 상대는 K♥Q♣(탑 페어)라고 하자. 내가 100달러(1/2 팟)를 베팅한다. 상대가 콜하면 리버 한 장을 본다. 계산을 단순하게 하려고, 상대는 폴드나 콜만 하고(레이즈 없음) 어느 경로에서든 리버에는 아무도 베팅하지 않는다고 가정한다.</p>
+<ul>
+<li>상대가 폴드하면 팟 200달러를 가져온다.</li>
+<li>상대가 콜하면 팟은 400달러가 된다. 남은 44장 중 스페이드 9장이 나오면 이기므로 에쿼티는 9/44 = 20.5%다. 콜을 받았을 때의 EV는 9/44 × 400 - 100 = -18.18달러다.</li>
+<li>비교 대상인 턴 체크는 리버를 공짜로 보므로 EV가 9/44 × 200 = 40.91달러다.</li>
+</ul>
+<p>EV를 폴드율별로 비교하면 다음과 같다(단위: 달러).</p>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
+<thead>
+<tr>
+<th>폴드율</th>
+<th>턴 세미 블러프</th>
+<th>턴 체크</th>
+<th>리버 블러프</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0%</td>
+<td>-18.18</td>
+<td>40.91</td>
+<td>-100.00</td>
+</tr>
+<tr>
+<td>10%</td>
+<td>+3.64</td>
+<td>40.91</td>
+<td>-70.00</td>
+</tr>
+<tr>
+<td>20%</td>
+<td>+25.45</td>
+<td>40.91</td>
+<td>-40.00</td>
+</tr>
+<tr>
+<td>30%</td>
+<td>+47.27</td>
+<td>40.91</td>
+<td>-10.00</td>
+</tr>
+<tr>
+<td>40%</td>
+<td>+69.09</td>
+<td>40.91</td>
+<td>+20.00</td>
+</tr>
+<tr>
+<td>50%</td>
+<td>+90.91</td>
+<td>40.91</td>
+<td>+50.00</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="blog-chart">
+<svg viewbox="0 0 560 350" role="img" aria-labelledby="p4-semi-title p4-semi-desc">
+  
+  <title id="p4-semi-title">폴드율에 따른 턴 세미 블러프, 턴 체크, 리버 블러프의 기대값</title>
+  <desc id="p4-semi-desc">가로축은 상대의 폴드율 0%에서 50%, 세로축은 기대값(달러)이다. 턴에서 9아웃 플러시 드로우로 팟 200달러에 100달러를 세미 블러프하면, 상대 K♥Q♣를 상대로 콜을 받아도 리버 에쿼티 9/44가 남아 폴드율 0%에서 -18.18달러, 50%에서 +90.91달러다. 턴에서 체크하고 리버를 공짜로 보면 40.91달러로 일정하다. 리버 블러프는 0%에서 -100달러, 50%에서 +50달러다. 세미 블러프는 폴드율 8.3%에서 0을 넘고 27.1%에서 체크를 넘는다. 리버 블러프는 33.3%에서 0을 넘는다.</desc>
+  <line x1="66" y1="282.0" x2="530" y2="282.0" stroke="currentColor" opacity="0.1"></line>
+  <text x="58" y="287.0" text-anchor="end" font-size="17" fill="currentColor" opacity="0.8">-100</text>
+  <line x1="66" y1="225.5" x2="530" y2="225.5" stroke="currentColor" opacity="0.1"></line>
+  <text x="58" y="230.5" text-anchor="end" font-size="17" fill="currentColor" opacity="0.8">-50</text>
+  <line x1="66" y1="169.0" x2="530" y2="169.0" stroke="currentColor" opacity="0.35"></line>
+  <text x="58" y="174.0" text-anchor="end" font-size="17" fill="currentColor" opacity="0.8">0</text>
+  <line x1="66" y1="112.5" x2="530" y2="112.5" stroke="currentColor" opacity="0.1"></line>
+  <text x="58" y="117.5" text-anchor="end" font-size="17" fill="currentColor" opacity="0.8">+50</text>
+  <line x1="66" y1="56.0" x2="530" y2="56.0" stroke="currentColor" opacity="0.1"></line>
+  <text x="58" y="61.0" text-anchor="end" font-size="17" fill="currentColor" opacity="0.8">+100</text>
+  <text x="66.0" y="302" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.8">0%</text>
+  <text x="158.8" y="302" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.8">10%</text>
+  <text x="251.6" y="302" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.8">20%</text>
+  <text x="344.4" y="302" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.8">30%</text>
+  <text x="437.2" y="302" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.8">40%</text>
+  <text x="530.0" y="302" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.8">50%</text>
+  <text x="298.0" y="324" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.8">상대의 폴드율 (세로축: 기대값, 달러)</text>
+  <line x1="66.0" y1="189.5" x2="530.0" y2="66.3" stroke="#22c55e" stroke-width="3"></line>
+  <line x1="66.0" y1="122.8" x2="530.0" y2="122.8" stroke="#a78bfa" stroke-width="3"></line>
+  <line x1="66.0" y1="282.0" x2="530.0" y2="112.5" stroke="#f97316" stroke-width="3"></line>
+  <circle cx="143.3" cy="169.0" r="4.5" fill="currentColor"></circle>
+  <text x="143.3" y="193.0" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">8.3%</text>
+  <circle cx="317.3" cy="122.8" r="4.5" fill="currentColor"></circle>
+  <text x="317.3" y="110.8" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">27.1%</text>
+  <circle cx="375.3" cy="169.0" r="4.5" fill="currentColor"></circle>
+  <text x="375.3" y="193.0" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">33.3%</text>
+  <rect x="8" y="16" width="18" height="5" fill="#22c55e"></rect><text x="32" y="24" font-size="17" fill="currentColor">턴 세미 블러프</text>
+  <rect x="182" y="16" width="18" height="5" fill="#a78bfa"></rect><text x="206" y="24" font-size="17" fill="currentColor">턴 체크</text>
+  <rect x="300" y="16" width="18" height="5" fill="#f97316"></rect><text x="324" y="24" font-size="17" fill="currentColor">리버 블러프</text>
+</svg>
+<figcaption>콜을 받아도 남는 에쿼티 덕분에 세미 블러프 선(초록)은 리버 블러프 선(주황)보다 훨씬 위에서 시작한다. 공정한 비교 대상은 0이 아니라 체크(보라 가로선)다.</figcaption>
+</figure>
+
+<p>표와 그림에서 세 가지를 읽을 수 있다.</p>
+<ul>
+<li>콜을 받아도 잃는 돈이 100달러가 아니라 18.18달러다. 그래서 세미 블러프는 F × 200 - (1 - F) × 18.18 = 0에서 F = 18.18 / 218.18 = 8.3%만 넘어도 0보다 낫다. 리버 블러프의 33.3%와 크게 다르다.</li>
+<li>턴에서는 체크해도 에쿼티가 남으므로, 공정한 비교 대상은 0이 아니라 체크의 40.91달러다. 세미 블러프가 체크보다 나으려면 F = (40.91 + 18.18) / 218.18 = 27.1%를 넘어야 한다.</li>
+<li>이 계산은 리버에서 추가 베팅이 없다고 단순화했다. 실제로는 플러시를 맞췄을 때 더 받을 수 있고(2편의 임플라이드 오즈), 탑 페어는 쉽게 폴드하지 않는다. 폴드율은 상대 범위 전체(3편)로 따져 정해야 한다.</li>
+</ul>
 <h2>스스로 점검</h2>
 <p>답을 먼저 떠올려 본 뒤 펼쳐 보자.</p>
 <details>
@@ -264,8 +532,13 @@ th{background:var(--code-bg);font-weight:700}
 <p>9콤보다. 팟 크기 베팅의 블러프 대 밸류 비율이 1 : 2이므로 18 / 2 = 9다. 이때 블러프는 전체 27콤보 중 33.3%로 상대의 필요 승률과 같다.</p>
 </details>
 
+<details>
+<summary>4. 상대가 팟의 2배를 베팅했다. 내 범위의 몇 %를 콜이나 레이즈로 지켜야 상대가 아무 핸드로나 베팅해서 이득을 보지 못할까?</summary>
+<p>최소 방어 빈도 P / (P + B) = 1 / (1 + 2) = 33.3%다. 이보다 적게 지키면, 즉 66.7%보다 자주 폴드하면 상대의 2배 팟 베팅은 블러프만으로도 이득이 된다.</p>
+</details>
+
 <h2>정리: 블러프도 계산한다</h2>
-<p>블러프는 감이나 용기보다 수식에 가깝다. 한 번의 블러프는 손익분기 폴드율 B / (P + B)로 판단하고, 베팅 범위 전체는 블러프 비율 B / (P + 2B)로 설계한다. 두 식 모두 팟과 베팅의 비율만으로 정해진다. 그런데 베팅할 수 있는 크기에는 한계가 있다. 남은 스택이다. <a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-stack-bankroll/">5편</a>에서는 스택과 팟의 비율(SPR), 빅블라인드 기준 스택, 그리고 이 모든 계산을 오래 이어가기 위한 뱅크롤 관리를 다룬다.</p>
+<p>블러프는 감이나 용기보다 수식에 가깝다. 한 번의 블러프는 손익분기 폴드율 B / (P + B)로 판단하고, 베팅 범위 전체는 블러프 비율 B / (P + 2B)로 설계한다. 받는 쪽은 최소 방어 빈도 P / (P + B)로 버틸 만큼을 정하고, 드로우가 남은 턴에서는 콜을 받아도 남는 에쿼티까지 셈에 넣는다. 두 식 모두 팟과 베팅의 비율만으로 정해진다. 그런데 베팅할 수 있는 크기에는 한계가 있다. 남은 스택이다. <a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-stack-bankroll/">5편</a>에서는 스택과 팟의 비율(SPR), 빅블라인드 기준 스택, 그리고 이 모든 계산을 오래 이어가기 위한 뱅크롤 관리를 다룬다.</p>
 <h2>포커 수학 시리즈</h2>
 <ol>
 <li><a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/">포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙</a></li>

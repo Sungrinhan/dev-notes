@@ -9,8 +9,8 @@
 <meta name="description" content="포켓 페어 6, 수딧 4, 오프수트 12라는 콤보 수와 보드·내 손패가 콤보를 줄이는 블로커 효과를 T♠9♠, 보드 K♠6♠2♦ 예시로 정리하고 TypeScript로 직접 센 학습 노트입니다.">
 <link rel="canonical" href="https://sungrinhan.github.io/dev-notes/posts/poker-math-hand-combos/">
 <meta name="author" content="HanSungLin">
-<meta name="blog-source-sha256" content="86f3a523b4c123612e76c1f2e8ec4e1e91a8f06797a9abe3188be6f29c4e2209">
-<meta name="blog-body-sha256" content="1b633047c01b39f2e7b67f28b00a0c7c13f3836d94b194150a862fabd5993925">
+<meta name="blog-source-sha256" content="abd4ab5e52f99ee647d2635fa50e838b9fae73c25643d0089a61c9f523521472">
+<meta name="blog-body-sha256" content="b9060b325aacbd62f1b2a78b727d4cc1c4416376cc219e31e4577165ceffef0a">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:title" content="상대 핸드 범위 세기: 콤보">
@@ -27,7 +27,7 @@
 <meta name="twitter:title" content="상대 핸드 범위 세기: 콤보">
 <meta name="twitter:description" content="포켓 페어 6, 수딧 4, 오프수트 12라는 콤보 수와 보드·내 손패가 콤보를 줄이는 블로커 효과를 T♠9♠, 보드 K♠6♠2♦ 예시로 정리하고 TypeScript로 직접 센 학습 노트입니다.">
 <meta name="twitter:image" content="https://sungrinhan.github.io/dev-notes/posts/poker-math-hand-combos/hero.webp">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "상대 핸드 범위 세기: 콤보", "description": "포켓 페어 6, 수딧 4, 오프수트 12라는 콤보 수와 보드·내 손패가 콤보를 줄이는 블로커 효과를 T♠9♠, 보드 K♠6♠2♦ 예시로 정리하고 TypeScript로 직접 센 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/poker-math-hand-combos/hero.webp", "datePublished": "2026-12-11", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 1158, "keywords": "포커, 포커 수학, 콤보, 핸드 레인지, 블로커", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/poker-math-hand-combos/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "상대 핸드 범위 세기: 콤보", "description": "포켓 페어 6, 수딧 4, 오프수트 12라는 콤보 수와 보드·내 손패가 콤보를 줄이는 블로커 효과를 T♠9♠, 보드 K♠6♠2♦ 예시로 정리하고 TypeScript로 직접 센 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/poker-math-hand-combos/hero.webp", "datePublished": "2026-12-11", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 1995, "keywords": "포커, 포커 수학, 콤보, 핸드 레인지, 블로커", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/poker-math-hand-combos/"}}</script>
 <style>
 :root{--bg:#fafaf9;--surface:#fff;--text:#1c1917;--muted:#57534e;--soft:#78716c;--accent:#0f766e;--accent-soft:#ccfbf1;--accent-deep:#115e59;--border:#e7e5e4;--code-bg:#f5f5f4;--warn:#b91c1c;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04)}
 @media (prefers-color-scheme:dark){:root{--bg:#18181b;--surface:#27272a;--text:#fafafa;--muted:#a1a1aa;--soft:#92929c;--accent:#2dd4bf;--accent-soft:#134e4a;--accent-deep:#99f6e4;--border:#3f3f46;--code-bg:#1f1f23;--warn:#fca5a5;--shadow:0 1px 3px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.3)}}
@@ -88,7 +88,7 @@ th{background:var(--code-bg);font-weight:700}
 <p class="kicker">포커 수학 시리즈 3편</p>
 <h1>상대 핸드 범위 세기: 콤보</h1>
 <p class="dek">포켓 페어 6, 수딧 4, 오프수트 12라는 콤보 수와 보드·내 손패가 콤보를 줄이는 블로커 효과를 T♠9♠, 보드 K♠6♠2♦ 예시로 정리하고 TypeScript로 직접 센 학습 노트입니다.</p>
-<p class="byline"><strong>HanSungLin</strong> &middot; 2026-12-11 &middot; 읽는 데 5분</p>
+<p class="byline"><strong>HanSungLin</strong> &middot; 2026-12-11 &middot; 읽는 데 9분</p>
 </header>
 <figure class="hero"><img src="hero.webp" alt="T♠9♠와 보드 K♠6♠2♦ 카드 그림, 그리고 핸드 한 종류의 콤보 수가 포켓 페어 6, 보드에 K가 있을 때 KK 3, 수딧 4, 오프수트 12라는 막대 차트" width="1200" height="630" fetchpriority="high"></figure>
 <!--bs-body:start--><p><a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/">1편</a>과 <a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-call-decision/">2편</a>의 계산은 모두 "상대가 이 핸드라면"으로 시작했다. 탑 페어라면 38.6%, 셋이라면 26.5%, 더 높은 플러시 드로우라면 18.3%였다. 그런데 실전에서는 상대 핸드를 모른다. 상대가 가질 법한 핸드가 여럿일 때 어느 쪽이 더 많은지 세는 도구가 콤보다. 이 글은 유튜브 TryBluff 채널의 영상 <a href="https://www.youtube.com/watch?v=fnmBnDJOvLs">「All the Poker Math You Need Fits on One Page (13 Rules)」</a>의 챕터 목록 중 규칙 8을 정리한 노트다.</p>
@@ -135,6 +135,14 @@ th{background:var(--code-bg);font-weight:700}
 <td>범위 에쿼티</td>
 <td>상대 범위의 콤보 하나하나를 상대로 계산한 에쿼티의 평균</td>
 </tr>
+<tr>
+<td>QQ+, AQ+</td>
+<td>범위를 줄여 쓰는 표기. QQ+는 QQ 이상의 포켓 페어(QQ, KK, AA), AQ+는 A와 Q 이상이 짝인 핸드(AQ, AK)다</td>
+</tr>
+<tr>
+<td>상위 x% 범위</td>
+<td>두 장 손패 1,326콤보 중 강한 쪽부터 골라 전체의 x%를 차지하는 범위. 어떤 핸드를 강하다고 볼지는 기준에 따라 다르다</td>
+</tr>
 </tbody>
 </table></div>
 <h2>콤보란</h2>
@@ -171,6 +179,101 @@ th{background:var(--code-bg);font-weight:700}
 </tbody>
 </table></div>
 <p>이 숫자 세 개(6, 4, 12)만 외우면 된다. 이것만으로도 감각 하나가 고쳐진다. 상대가 AK일 가능성은 상대가 특정 포켓 페어일 가능성의 16 / 6, 약 2.7배다. 페어가 아닌 핸드는 페어보다 훨씬 자주 나온다.</p>
+<p>시작 핸드 169종을 13×13 격자로 놓으면 세 숫자가 한눈에 보인다. 대각선은 포켓 페어, 대각선 위는 수딧, 아래는 오프수트다.</p>
+<figure>
+<svg viewbox="0 0 400 476" width="460" role="img" aria-label="13×13 시작 핸드 격자. 대각선 13칸은 포켓 페어(각 6콤보), 대각선 위 78칸은 수딧(각 4콤보), 아래 78칸은 오프수트(각 12콤보). 합계 169종 1,326콤보">
+<text x="58.0" y="34" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">A</text>
+<text x="32" y="62.0" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">A</text>
+<text x="82.0" y="34" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">K</text>
+<text x="32" y="86.0" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">K</text>
+<text x="106.0" y="34" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">Q</text>
+<text x="32" y="110.0" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">Q</text>
+<text x="130.0" y="34" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">J</text>
+<text x="32" y="134.0" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">J</text>
+<text x="154.0" y="34" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">T</text>
+<text x="32" y="158.0" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">T</text>
+<text x="178.0" y="34" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">9</text>
+<text x="32" y="182.0" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">9</text>
+<text x="202.0" y="34" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">8</text>
+<text x="32" y="206.0" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">8</text>
+<text x="226.0" y="34" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">7</text>
+<text x="32" y="230.0" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">7</text>
+<text x="250.0" y="34" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">6</text>
+<text x="32" y="254.0" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">6</text>
+<text x="274.0" y="34" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">5</text>
+<text x="32" y="278.0" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">5</text>
+<text x="298.0" y="34" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">4</text>
+<text x="32" y="302.0" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">4</text>
+<text x="322.0" y="34" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">3</text>
+<text x="32" y="326.0" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">3</text>
+<text x="346.0" y="34" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">2</text>
+<text x="32" y="350.0" font-size="16" text-anchor="middle" font-weight="700" fill="currentColor">2</text>
+<polygon points="70,44 358,44 358,332 334,332 334,308 310,308 310,284 286,284 286,260 262,260 262,236 238,236 238,212 214,212 214,188 190,188 190,164 166,164 166,140 142,140 142,116 118,116 118,92 94,92 94,68 70,68 70,44" fill="#7dd3fc"></polygon>
+<polygon points="46,68 46,356 334,356 334,332 310,332 310,308 286,308 286,284 262,284 262,260 238,260 238,236 214,236 214,212 190,212 190,188 166,188 166,164 142,164 142,140 118,140 118,116 94,116 94,92 70,92 70,68 46,68" fill="#c4b5fd"></polygon>
+<rect x="46" y="44" width="24" height="24" fill="#fcd34d"></rect>
+<rect x="70" y="68" width="24" height="24" fill="#fcd34d"></rect>
+<rect x="94" y="92" width="24" height="24" fill="#fcd34d"></rect>
+<rect x="118" y="116" width="24" height="24" fill="#fcd34d"></rect>
+<rect x="142" y="140" width="24" height="24" fill="#fcd34d"></rect>
+<rect x="166" y="164" width="24" height="24" fill="#fcd34d"></rect>
+<rect x="190" y="188" width="24" height="24" fill="#fcd34d"></rect>
+<rect x="214" y="212" width="24" height="24" fill="#fcd34d"></rect>
+<rect x="238" y="236" width="24" height="24" fill="#fcd34d"></rect>
+<rect x="262" y="260" width="24" height="24" fill="#fcd34d"></rect>
+<rect x="286" y="284" width="24" height="24" fill="#fcd34d"></rect>
+<rect x="310" y="308" width="24" height="24" fill="#fcd34d"></rect>
+<rect x="334" y="332" width="24" height="24" fill="#fcd34d"></rect>
+<line x1="46" y1="44" x2="358" y2="44" stroke="#57534e" stroke-width="1"></line>
+<line x1="46" y1="44" x2="46" y2="356" stroke="#57534e" stroke-width="1"></line>
+<line x1="46" y1="68" x2="358" y2="68" stroke="#57534e" stroke-width="1"></line>
+<line x1="70" y1="44" x2="70" y2="356" stroke="#57534e" stroke-width="1"></line>
+<line x1="46" y1="92" x2="358" y2="92" stroke="#57534e" stroke-width="1"></line>
+<line x1="94" y1="44" x2="94" y2="356" stroke="#57534e" stroke-width="1"></line>
+<line x1="46" y1="116" x2="358" y2="116" stroke="#57534e" stroke-width="1"></line>
+<line x1="118" y1="44" x2="118" y2="356" stroke="#57534e" stroke-width="1"></line>
+<line x1="46" y1="140" x2="358" y2="140" stroke="#57534e" stroke-width="1"></line>
+<line x1="142" y1="44" x2="142" y2="356" stroke="#57534e" stroke-width="1"></line>
+<line x1="46" y1="164" x2="358" y2="164" stroke="#57534e" stroke-width="1"></line>
+<line x1="166" y1="44" x2="166" y2="356" stroke="#57534e" stroke-width="1"></line>
+<line x1="46" y1="188" x2="358" y2="188" stroke="#57534e" stroke-width="1"></line>
+<line x1="190" y1="44" x2="190" y2="356" stroke="#57534e" stroke-width="1"></line>
+<line x1="46" y1="212" x2="358" y2="212" stroke="#57534e" stroke-width="1"></line>
+<line x1="214" y1="44" x2="214" y2="356" stroke="#57534e" stroke-width="1"></line>
+<line x1="46" y1="236" x2="358" y2="236" stroke="#57534e" stroke-width="1"></line>
+<line x1="238" y1="44" x2="238" y2="356" stroke="#57534e" stroke-width="1"></line>
+<line x1="46" y1="260" x2="358" y2="260" stroke="#57534e" stroke-width="1"></line>
+<line x1="262" y1="44" x2="262" y2="356" stroke="#57534e" stroke-width="1"></line>
+<line x1="46" y1="284" x2="358" y2="284" stroke="#57534e" stroke-width="1"></line>
+<line x1="286" y1="44" x2="286" y2="356" stroke="#57534e" stroke-width="1"></line>
+<line x1="46" y1="308" x2="358" y2="308" stroke="#57534e" stroke-width="1"></line>
+<line x1="310" y1="44" x2="310" y2="356" stroke="#57534e" stroke-width="1"></line>
+<line x1="46" y1="332" x2="358" y2="332" stroke="#57534e" stroke-width="1"></line>
+<line x1="334" y1="44" x2="334" y2="356" stroke="#57534e" stroke-width="1"></line>
+<line x1="46" y1="356" x2="358" y2="356" stroke="#57534e" stroke-width="1"></line>
+<line x1="358" y1="44" x2="358" y2="356" stroke="#57534e" stroke-width="1"></line>
+<rect x="70" y="44" width="24" height="24" fill="none" stroke="#1c1917"></rect>
+<text x="82.0" y="61.0" font-size="14" text-anchor="middle" font-weight="700" fill="#1c1917">s</text>
+<rect x="46" y="68" width="24" height="24" fill="none" stroke="#1c1917"></rect>
+<text x="58.0" y="85.0" font-size="14" text-anchor="middle" font-weight="700" fill="#1c1917">o</text>
+<rect x="46" y="373" width="16" height="16" fill="#fcd34d" stroke="#57534e"></rect>
+<text x="70" y="386" font-size="16" text-anchor="start" fill="currentColor">페어(대각선) 13종 × 6 = 78콤보</text>
+<rect x="46" y="397" width="16" height="16" fill="#7dd3fc" stroke="#57534e"></rect>
+<text x="70" y="410" font-size="16" text-anchor="start" fill="currentColor">수딧(위쪽, s) 78종 × 4 = 312콤보</text>
+<rect x="46" y="421" width="16" height="16" fill="#c4b5fd" stroke="#57534e"></rect>
+<text x="70" y="434" font-size="16" text-anchor="start" fill="currentColor">오프수트(아래쪽, o) 78종 × 12 = 936콤보</text>
+<text x="46" y="458" font-size="16" text-anchor="start" font-weight="700" fill="currentColor">합계 169종, 1,326콤보</text>
+</svg>
+<figcaption>시작 핸드 169종. 같은 AK라도 위쪽 칸(AKs, 4콤보)과 아래쪽 칸(AKo, 12콤보)으로 나뉜다. 칸의 크기는 같지만 담긴 콤보 수는 6, 4, 12로 다르다.</figcaption>
+</figure>
+
+<h3>예제: 핸드 이름 두 개, 콤보는 몇 개</h3>
+<p>상대가 QQ 아니면 AKs(수딧 AK)로만 레이즈한다고 보자. 보이는 카드는 없다.</p>
+<ol>
+<li>QQ는 Q 4장 중 2장이라 C(4, 2) = 6콤보다.</li>
+<li>AKs는 같은 무늬 A와 K 한 쌍이 무늬마다 하나라 4콤보다.</li>
+<li>범위는 6 + 4 = 10콤보이고, QQ는 6 / 10 = 60%다.</li>
+</ol>
+<p>답: 이름은 두 개지만 반반이 아니다. 상대가 QQ일 확률은 60%다.</p>
 <h2>블로커: 보이는 카드는 상대 콤보를 줄인다</h2>
 <p>덱에는 같은 카드가 한 장뿐이다. 그래서 보드에 깔린 카드나 내가 쥔 카드는 상대가 가질 수 없다. 이 시리즈의 보드 K♠6♠2♦에서 K가 한 장 빠졌으니 K가 들어간 상대 핸드는 줄어든다.</p>
 <div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
@@ -197,7 +300,72 @@ th{background:var(--code-bg);font-weight:700}
 </tr>
 </tbody>
 </table></div>
+<figure>
+<svg viewbox="0 0 400 420" width="420" role="img" aria-label="AK 16콤보를 A 네 장과 K 네 장의 4×4 격자로 그린 그림. 보드의 K♠ 열 4칸과 내 손의 A♥ 행 3칸이 지워져 9콤보가 남는다">
+<text x="95.0" y="58" font-size="16" text-anchor="middle" fill="currentColor">K♠</text>
+<text x="153.0" y="58" font-size="16" text-anchor="middle" fill="#e11d48">K♥</text>
+<text x="211.0" y="58" font-size="16" text-anchor="middle" fill="#e11d48">K♦</text>
+<text x="269.0" y="58" font-size="16" text-anchor="middle" fill="currentColor">K♣</text>
+<text x="42" y="105.0" font-size="16" text-anchor="middle" fill="currentColor">A♠</text>
+<text x="42" y="163.0" font-size="16" text-anchor="middle" fill="#e11d48">A♥</text>
+<text x="42" y="221.0" font-size="16" text-anchor="middle" fill="#e11d48">A♦</text>
+<text x="42" y="279.0" font-size="16" text-anchor="middle" fill="currentColor">A♣</text>
+<rect x="66" y="70" width="58" height="58" fill="#d6d3d1" stroke="#57534e"></rect>
+<line x1="78" y1="82" x2="112" y2="116" stroke="#1c1917" stroke-width="2"></line>
+<line x1="112" y1="82" x2="78" y2="116" stroke="#1c1917" stroke-width="2"></line>
+<rect x="124" y="70" width="58" height="58" fill="#c4b5fd" stroke="#57534e"></rect>
+<text x="153.0" y="105.0" font-size="16" text-anchor="middle" font-weight="700" fill="#1c1917">o</text>
+<rect x="182" y="70" width="58" height="58" fill="#c4b5fd" stroke="#57534e"></rect>
+<text x="211.0" y="105.0" font-size="16" text-anchor="middle" font-weight="700" fill="#1c1917">o</text>
+<rect x="240" y="70" width="58" height="58" fill="#c4b5fd" stroke="#57534e"></rect>
+<text x="269.0" y="105.0" font-size="16" text-anchor="middle" font-weight="700" fill="#1c1917">o</text>
+<rect x="66" y="128" width="58" height="58" fill="#d6d3d1" stroke="#57534e"></rect>
+<line x1="78" y1="140" x2="112" y2="174" stroke="#1c1917" stroke-width="2"></line>
+<line x1="112" y1="140" x2="78" y2="174" stroke="#1c1917" stroke-width="2"></line>
+<rect x="124" y="128" width="58" height="58" fill="#d6d3d1" stroke="#57534e"></rect>
+<line x1="136" y1="140" x2="170" y2="174" stroke="#1c1917" stroke-width="2"></line>
+<line x1="170" y1="140" x2="136" y2="174" stroke="#1c1917" stroke-width="2"></line>
+<rect x="182" y="128" width="58" height="58" fill="#d6d3d1" stroke="#57534e"></rect>
+<line x1="194" y1="140" x2="228" y2="174" stroke="#1c1917" stroke-width="2"></line>
+<line x1="228" y1="140" x2="194" y2="174" stroke="#1c1917" stroke-width="2"></line>
+<rect x="240" y="128" width="58" height="58" fill="#d6d3d1" stroke="#57534e"></rect>
+<line x1="252" y1="140" x2="286" y2="174" stroke="#1c1917" stroke-width="2"></line>
+<line x1="286" y1="140" x2="252" y2="174" stroke="#1c1917" stroke-width="2"></line>
+<rect x="66" y="186" width="58" height="58" fill="#d6d3d1" stroke="#57534e"></rect>
+<line x1="78" y1="198" x2="112" y2="232" stroke="#1c1917" stroke-width="2"></line>
+<line x1="112" y1="198" x2="78" y2="232" stroke="#1c1917" stroke-width="2"></line>
+<rect x="124" y="186" width="58" height="58" fill="#c4b5fd" stroke="#57534e"></rect>
+<text x="153.0" y="221.0" font-size="16" text-anchor="middle" font-weight="700" fill="#1c1917">o</text>
+<rect x="182" y="186" width="58" height="58" fill="#7dd3fc" stroke="#57534e"></rect>
+<text x="211.0" y="221.0" font-size="16" text-anchor="middle" font-weight="700" fill="#1c1917">s</text>
+<rect x="240" y="186" width="58" height="58" fill="#c4b5fd" stroke="#57534e"></rect>
+<text x="269.0" y="221.0" font-size="16" text-anchor="middle" font-weight="700" fill="#1c1917">o</text>
+<rect x="66" y="244" width="58" height="58" fill="#d6d3d1" stroke="#57534e"></rect>
+<line x1="78" y1="256" x2="112" y2="290" stroke="#1c1917" stroke-width="2"></line>
+<line x1="112" y1="256" x2="78" y2="290" stroke="#1c1917" stroke-width="2"></line>
+<rect x="124" y="244" width="58" height="58" fill="#c4b5fd" stroke="#57534e"></rect>
+<text x="153.0" y="279.0" font-size="16" text-anchor="middle" font-weight="700" fill="#1c1917">o</text>
+<rect x="182" y="244" width="58" height="58" fill="#c4b5fd" stroke="#57534e"></rect>
+<text x="211.0" y="279.0" font-size="16" text-anchor="middle" font-weight="700" fill="#1c1917">o</text>
+<rect x="240" y="244" width="58" height="58" fill="#7dd3fc" stroke="#57534e"></rect>
+<text x="269.0" y="279.0" font-size="16" text-anchor="middle" font-weight="700" fill="#1c1917">s</text>
+<text x="95.0" y="324" font-size="14" text-anchor="middle" fill="currentColor">↑ 보드 K♠</text>
+<text x="306" y="162.0" font-size="14" text-anchor="start" fill="currentColor">← 내 손 A♥</text>
+<text x="200" y="357" font-size="17" text-anchor="middle" fill="currentColor">16콤보 → 보드 K♠ 열을 지우면 12</text>
+<text x="200" y="383" font-size="17" text-anchor="middle" font-weight="700" fill="currentColor">→ 내 손 A♥ 행까지 지우면 9</text>
+</svg>
+<figcaption>AK 16콤보를 A 네 장(행)과 K 네 장(열)의 격자로 그렸다. 보드의 K♠가 한 열을, 내 손의 A가 한 행을 지운다. 내 손의 A는 A♥로 예를 들었고, 다른 A여도 남는 수는 9로 같다. s는 수딧, o는 오프수트 콤보다.</figcaption>
+</figure>
+
 <p>이렇게 내가 쥔 카드가 상대 콤보를 줄이는 효과를 블로커(blocker)라고 한다. 보드에 K가 있는 상태에서 A 한 장의 효과만 보면 AK는 12에서 9로 준다. 보드의 K까지 합치면 16에서 9로 거의 반이 된다. 2편에서 본 넛 플러시 드로우 A♠x♠가 좋은 이유도 하나 더 생긴다. A♠를 쥐고 있으면 상대가 A♠를 든 더 높은 플러시 드로우일 수 없다.</p>
+<h3>예제: 보드 A♥7♣2♦에서 세기</h3>
+<p>보드가 A♥7♣2♦일 때 상대의 AA(셋), 77(셋), AK(탑 페어) 콤보를 센다.</p>
+<ol>
+<li>보드에 A와 7이 한 장씩 있으니 AA는 남은 A 3장 중 2장, C(3, 2) = 3콤보다. 77도 3콤보다.</li>
+<li>AK는 남은 A 3장 × K 4장 = 12콤보다.</li>
+<li>내가 A♠Q♣를 쥐면 남은 A는 2장이다. AA는 C(2, 2) = 1콤보, AK는 2 × 4 = 8콤보로 준다. 77은 그대로 3콤보다.</li>
+</ol>
+<p>답: 내 손의 A 한 장이 상대의 AA 셋을 3에서 1로, AK를 12에서 8로 줄인다. 같은 A 탑 페어끼리라면 내가 상대의 강한 핸드를 막고 있는 셈이다.</p>
 <h2>예시 보드에서 세어 보기</h2>
 <p>보드 K♠6♠2♦에서 상대가 50달러를 베팅했다. 상대가 가질 법한 강한 핸드를 콤보로 세 보자. 내 손패 T♠9♠는 이 핸드들과 카드가 겹치지 않으므로 줄이지 않는다.</p>
 <div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
@@ -260,9 +428,103 @@ th{background:var(--code-bg);font-weight:700}
 </tbody>
 </table></div>
 <p>범위 전체 값은 반올림하기 전 값으로 계산했다.</p>
+<figure>
+<svg viewbox="0 0 360 210" width="440" role="img" aria-label="보드 K♠6♠2♦에서 상대 범위 33콤보의 구성. 셋 9콤보(에쿼티 26.5%), AK 12콤보(37.4%), KQ 12콤보(37.2%), 범위 전체 에쿼티 34.3%">
+<text x="180" y="24" font-size="17" text-anchor="middle" font-weight="700" fill="currentColor">상대 범위 33콤보와 내 에쿼티</text>
+<rect x="15.0" y="50" width="90.0" height="56" fill="#fca5a5" stroke="#57534e"></rect>
+<text x="60.0" y="85" font-size="17" text-anchor="middle" font-weight="700" fill="#1c1917">셋 9</text>
+<text x="60.0" y="134" font-size="17" text-anchor="middle" fill="currentColor">26.5%</text>
+<rect x="105.0" y="50" width="120.0" height="56" fill="#86efac" stroke="#57534e"></rect>
+<text x="165.0" y="85" font-size="17" text-anchor="middle" font-weight="700" fill="#1c1917">AK 12</text>
+<text x="165.0" y="134" font-size="17" text-anchor="middle" fill="currentColor">37.4%</text>
+<rect x="225.0" y="50" width="120.0" height="56" fill="#5eead4" stroke="#57534e"></rect>
+<text x="285.0" y="85" font-size="17" text-anchor="middle" font-weight="700" fill="#1c1917">KQ 12</text>
+<text x="285.0" y="134" font-size="17" text-anchor="middle" fill="currentColor">37.2%</text>
+<text x="180" y="180" font-size="17" text-anchor="middle" font-weight="700" fill="currentColor">범위 전체 평균 34.3%</text>
+</svg>
+<figcaption>막대 길이는 콤보 수에 비례하고, 막대 아래 숫자는 그 묶음을 상대로 리버까지 본 내 에쿼티다. 셋은 에쿼티가 가장 낮지만 33콤보 중 9개뿐이라, 범위 전체 에쿼티는 탑 페어 쪽 값에 더 가깝다.</figcaption>
+</figure>
+
 <p>1편에서 K♥Q♣ 한 콤보를 상대로는 38.6%였는데, KQ 12콤보의 평균은 37.2%로 낮다. 12콤보 중 3개는 Q♠를 쥐고 있다. Q♠K♥ 한 콤보를 상대로 계산하면 에쿼티는 32.9%로, Q♥K♥의 38.6%보다 5.7%포인트 낮다.</p>
 <p>원인은 두 가지다. 상대가 Q♠를 쥐고 있어 내 플러시 아웃츠가 8장으로 줄고(상대의 블로커), 턴과 리버가 모두 스페이드이면 상대도 플러시가 되는데, 상대의 Q♠가 내 T♠보다 높아 상대의 플러시가 이긴다. 한 콤보로 계산한 에쿼티가 범위 전체를 대표하지 않는다는 예이기도 하다.</p>
 <p>상대 범위에 셋이 섞여 있어도, 상대가 올인이라 리버까지 본다면 이 범위 전체를 상대로 2편의 필요 승률 25%를 넘는다. 턴 한 장만 본다면 범위 전체를 상대로 턴에서 앞설 확률은 19.0%로 25%에 못 미치므로, 2편처럼 임플라이드 오즈가 필요하다. 실제 범위에는 더 높은 플러시 드로우나 블러프도 섞이므로 이 계산은 출발점일 뿐이지만, "셋일지도 모르니 폴드"보다 훨씬 나은 근거가 된다.</p>
+<h3>예제: 범위 가정을 바꾸면</h3>
+<p>상대가 KQ였다면 플랍에서 이 크기로 베팅하지 않았을 것이라고 보고, 범위에서 KQ를 뺀다.</p>
+<ol>
+<li>범위는 셋 9콤보와 AK 12콤보, 모두 21콤보다.</li>
+<li>셋의 비율은 9 / 21, 약 42.9%로 늘어난다(33콤보일 때는 약 27%).</li>
+<li>21콤보를 하나씩 리버까지 깔아 평균하면 범위 에쿼티는 32.7%다(코드 계산).</li>
+</ol>
+<p>답: 범위를 어떻게 잡느냐에 따라 에쿼티가 34.3%에서 32.7%로 바뀐다. 다만 리버까지 두 장을 다 볼 수 있다면 여전히 필요 승률 25%보다 높다. KQ를 빼는 판단 하나로 상대가 셋일 비율이 약 27%에서 약 43%로 올라간다.</p>
+<h2>더 깊게: 1,326콤보로 범위의 크기 재기</h2>
+<p>두 장 손패의 경우의 수는 52장에서 2장을 고르는 C(52, 2) = 1,326가지다. 위 격자로 나누면 포켓 페어 13종 × 6 = 78, 수딧 78종 × 4 = 312, 오프수트 78종 × 12 = 936이고, 더하면 1,326이다. 수딧과 오프수트가 각각 78종인 것은 서로 다른 숫자 두 개를 고르는 경우가 C(13, 2) = 78이기 때문이다.</p>
+<p>"상대는 상위 3% 핸드로만 레이즈한다" 같은 말의 분모가 이 1,326이다. 범위를 적어 두면 몇 콤보인지 바로 셀 수 있다.</p>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
+<thead>
+<tr>
+<th>범위</th>
+<th>계산</th>
+<th>콤보</th>
+<th>전체 대비</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QQ+, AK</td>
+<td>6 × 3 + 16</td>
+<td>34</td>
+<td>2.6%</td>
+</tr>
+<tr>
+<td>TT+, AQ+</td>
+<td>6 × 5 + 16 + 16</td>
+<td>62</td>
+<td>4.7%</td>
+</tr>
+</tbody>
+</table></div>
+<p>어떤 핸드를 "상위"로 볼지는 기준마다 조금씩 다르다. 여기서는 순위를 매기지 않고, 정해 둔 범위의 콤보 수만 셌다.</p>
+<p>블로커는 플랍 전(프리플랍, 공용 카드가 깔리기 전) 범위의 모양도 바꾼다. 상대가 QQ+, AK로만 크게 레이즈한다고 보자. 내가 A♠A♥를 쥐면 AA는 남은 A 2장으로 1콤보, AK는 2 × 4 = 8콤보로 줄어 범위가 34콤보에서 21콤보가 된다.</p>
+<figure>
+<svg viewbox="0 0 360 260" width="440" role="img" aria-label="범위 QQ+, AK의 콤보 구성. 블로커가 없으면 AA 6, KK 6, QQ 6, AK 16으로 34콤보이고 AK 비율 47.1%. 내가 A♠A♥를 쥐면 AA 1, KK 6, QQ 6, AK 8로 21콤보이고 AK 비율 38.1%">
+<text x="15" y="40" font-size="16" text-anchor="start" font-weight="700" fill="currentColor">블로커 없음: 34콤보, AK 비율 47.1%</text>
+<rect x="15.0" y="50" width="58.2" height="44" fill="#fda4af" stroke="#57534e"></rect>
+<text x="44.1" y="79" font-size="16" text-anchor="middle" font-weight="700" fill="#1c1917">6</text>
+<rect x="73.2" y="50" width="58.2" height="44" fill="#fdba74" stroke="#57534e"></rect>
+<text x="102.4" y="79" font-size="16" text-anchor="middle" font-weight="700" fill="#1c1917">6</text>
+<rect x="131.5" y="50" width="58.2" height="44" fill="#bef264" stroke="#57534e"></rect>
+<text x="160.6" y="79" font-size="16" text-anchor="middle" font-weight="700" fill="#1c1917">6</text>
+<rect x="189.7" y="50" width="155.3" height="44" fill="#a5b4fc" stroke="#57534e"></rect>
+<text x="267.4" y="79" font-size="16" text-anchor="middle" font-weight="700" fill="#1c1917">16</text>
+<text x="15" y="130" font-size="16" text-anchor="start" font-weight="700" fill="currentColor">내가 A♠A♥: 21콤보, AK 비율 38.1%</text>
+<rect x="15.0" y="140" width="9.7" height="44" fill="#fda4af" stroke="#57534e"></rect>
+<text x="19.9" y="169" font-size="16" text-anchor="middle" font-weight="700" fill="#1c1917">1</text>
+<rect x="24.7" y="140" width="58.2" height="44" fill="#fdba74" stroke="#57534e"></rect>
+<text x="53.8" y="169" font-size="16" text-anchor="middle" font-weight="700" fill="#1c1917">6</text>
+<rect x="82.9" y="140" width="58.2" height="44" fill="#bef264" stroke="#57534e"></rect>
+<text x="112.1" y="169" font-size="16" text-anchor="middle" font-weight="700" fill="#1c1917">6</text>
+<rect x="141.2" y="140" width="77.6" height="44" fill="#a5b4fc" stroke="#57534e"></rect>
+<text x="180.0" y="169" font-size="16" text-anchor="middle" font-weight="700" fill="#1c1917">8</text>
+<rect x="15" y="227" width="16" height="16" fill="#fda4af" stroke="#57534e"></rect>
+<text x="37" y="240" font-size="16" text-anchor="start" fill="currentColor">AA</text>
+<rect x="95" y="227" width="16" height="16" fill="#fdba74" stroke="#57534e"></rect>
+<text x="117" y="240" font-size="16" text-anchor="start" fill="currentColor">KK</text>
+<rect x="175" y="227" width="16" height="16" fill="#bef264" stroke="#57534e"></rect>
+<text x="197" y="240" font-size="16" text-anchor="start" fill="currentColor">QQ</text>
+<rect x="255" y="227" width="16" height="16" fill="#a5b4fc" stroke="#57534e"></rect>
+<text x="277" y="240" font-size="16" text-anchor="start" fill="currentColor">AK</text>
+</svg>
+<figcaption>막대 길이는 콤보 수에 비례한다. 내 A 두 장이 상대의 AA와 AK를 함께 지워, 범위 안에서 AK가 차지하는 비율이 47.1%에서 38.1%로 줄고 KK와 QQ의 비율이 늘어난다.</figcaption>
+</figure>
+
+<h3>예제: 내가 K♠K♥를 쥐었다면</h3>
+<p>같은 범위 QQ+, AK에서 내 손이 K♠K♥라면:</p>
+<ol>
+<li>KK는 남은 K 2장으로 C(2, 2) = 1콤보다.</li>
+<li>AK는 A 4장 × 남은 K 2장 = 8콤보다. AA와 QQ는 6콤보씩 그대로다.</li>
+<li>범위는 6 + 1 + 6 + 8 = 21콤보이고, 그중 나를 이기는 AA는 6 / 21, 약 28.6%다.</li>
+</ol>
+<p>답: KK를 쥐고 상대 범위를 QQ+, AK로 본다면, 나보다 강한 핸드는 21콤보 중 6콤보다. 내 손의 K 두 장을 빼지 않고 34콤보로 세면 6 / 34, 약 17.6%로 위험을 실제보다 작게 보게 된다.</p>
 <h2>스스로 점검</h2>
 <p>답을 먼저 떠올려 본 뒤 펼쳐 보자.</p>
 <details>
@@ -278,6 +540,11 @@ th{background:var(--code-bg);font-weight:700}
 <details>
 <summary>3. 상대 범위가 셋 9콤보와 탑 페어 24콤보라면, 셋을 상대로 한 에쿼티만 보고 판단하면 무엇을 놓칠까?</summary>
 <p>상대가 셋일 확률이 약 27%뿐이라는 점을 놓친다. 가장 무서운 경우의 에쿼티(26.5%)만 보면 지나치게 폴드하게 된다. 범위 전체를 상대로 한 에쿼티는 리버까지 34.3%다.</p>
+</details>
+
+<details>
+<summary>4. 범위 JJ+, AK는 몇 콤보이고, 1,326콤보 중 몇 %일까?</summary>
+<p>JJ, QQ, KK, AA가 6콤보씩 24콤보, AK가 16콤보라 모두 40콤보다. 40 / 1,326, 약 3.0%다.</p>
 </details>
 
 <h2>정리: 상대 핸드를 하나가 아니라 숫자로 본다</h2>

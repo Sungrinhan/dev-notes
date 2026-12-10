@@ -9,8 +9,8 @@
 <meta name="description" content="T♠9♠ 플러시 드로우 한 핸드로 포커의 기본 확률, 에쿼티, 아웃츠와 클린 아웃츠, 2와 4의 법칙을 정리하고 TypeScript로 정확한 값을 계산해 어림셈과 비교한 학습 노트입니다.">
 <link rel="canonical" href="https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/">
 <meta name="author" content="HanSungLin">
-<meta name="blog-source-sha256" content="753b0fd86535ca57296bffaca7bfb2d7cf75a41635bd19b2694968f74e31d686">
-<meta name="blog-body-sha256" content="b22ec0a50217319192de8a857adbc52f1ad71010a32ce18f11a289f8d983638c">
+<meta name="blog-source-sha256" content="a215db1d7c3a6fefa99ab6b2095905b0d5ce5bdbd1a0fed38090ed13cfdebca2">
+<meta name="blog-body-sha256" content="96736f2fd36a9201e9870b4d6145fd4ec11b1e148c06bc5c31bdfa992aa91e0e">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:title" content="포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙">
@@ -27,7 +27,7 @@
 <meta name="twitter:title" content="포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙">
 <meta name="twitter:description" content="T♠9♠ 플러시 드로우 한 핸드로 포커의 기본 확률, 에쿼티, 아웃츠와 클린 아웃츠, 2와 4의 법칙을 정리하고 TypeScript로 정확한 값을 계산해 어림셈과 비교한 학습 노트입니다.">
 <meta name="twitter:image" content="https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/hero.webp">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙", "description": "T♠9♠ 플러시 드로우 한 핸드로 포커의 기본 확률, 에쿼티, 아웃츠와 클린 아웃츠, 2와 4의 법칙을 정리하고 TypeScript로 정확한 값을 계산해 어림셈과 비교한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/hero.webp", "datePublished": "2026-12-11", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 1785, "keywords": "포커, 포커 수학, 에쿼티, 아웃츠, 확률", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙", "description": "T♠9♠ 플러시 드로우 한 핸드로 포커의 기본 확률, 에쿼티, 아웃츠와 클린 아웃츠, 2와 4의 법칙을 정리하고 TypeScript로 정확한 값을 계산해 어림셈과 비교한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/hero.webp", "datePublished": "2026-12-11", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 2958, "keywords": "포커, 포커 수학, 에쿼티, 아웃츠, 확률", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/"}}</script>
 <style>
 :root{--bg:#fafaf9;--surface:#fff;--text:#1c1917;--muted:#57534e;--soft:#78716c;--accent:#0f766e;--accent-soft:#ccfbf1;--accent-deep:#115e59;--border:#e7e5e4;--code-bg:#f5f5f4;--warn:#b91c1c;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04)}
 @media (prefers-color-scheme:dark){:root{--bg:#18181b;--surface:#27272a;--text:#fafafa;--muted:#a1a1aa;--soft:#92929c;--accent:#2dd4bf;--accent-soft:#134e4a;--accent-deep:#99f6e4;--border:#3f3f46;--code-bg:#1f1f23;--warn:#fca5a5;--shadow:0 1px 3px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.3)}}
@@ -88,7 +88,7 @@ th{background:var(--code-bg);font-weight:700}
 <p class="kicker">포커 수학 시리즈 1편</p>
 <h1>포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙</h1>
 <p class="dek">T♠9♠ 플러시 드로우 한 핸드로 포커의 기본 확률, 에쿼티, 아웃츠와 클린 아웃츠, 2와 4의 법칙을 정리하고 TypeScript로 정확한 값을 계산해 어림셈과 비교한 학습 노트입니다.</p>
-<p class="byline"><strong>HanSungLin</strong> &middot; 2026-12-11 &middot; 읽는 데 8분</p>
+<p class="byline"><strong>HanSungLin</strong> &middot; 2026-12-11 &middot; 읽는 데 14분</p>
 </header>
 <figure class="hero"><img src="hero.webp" alt="T♠9♠와 보드 K♠6♠2♦ 카드 그림, 그리고 아웃츠 9장일 때 리버까지 완성 확률이 2와 4의 법칙으로 36%, 정확한 값으로 35.0%라는 막대 비교" width="1200" height="630" fetchpriority="high"></figure>
 <!--bs-body:start--><p>포커 수학은 이름부터 어렵게 들린다. 팟 오즈, 에쿼티, 임플라이드 오즈, 콤보 같은 말이 쏟아진다. 유튜브 TryBluff 채널의 영상 <a href="https://www.youtube.com/watch?v=fnmBnDJOvLs">「All the Poker Math You Need Fits on One Page (13 Rules)」</a>의 설명은 이 수학이 구구단보다 어렵지 않다고 쓰고, 핸드 하나를 예로 규칙 13개를 정리한다고 소개한다. 이 시리즈는 그 13개를 다섯 편으로 묶어 정리한 노트다. 1편은 판단의 재료가 되는 확률을 다룬다: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙.</p>
@@ -98,7 +98,7 @@ th{background:var(--code-bg);font-weight:700}
 <li>외워둘 기본 확률은 몇 개면 충분하다. 포켓 페어는 5.9%(1/17), 수딧은 23.5%, 포켓 페어가 플랍에서 셋 이상이 될 확률은 11.8%다.</li>
 <li>에쿼티는 지금 카드를 그대로 다 깔았을 때 팟에서 내 몫이다. T♠9♠는 보드 K♠6♠2♦에서 탑 페어 K♥Q♣를 상대로 리버까지 38.6%를 갖는다.</li>
 <li>아웃츠는 내 핸드를 이기는 핸드로 만들어 주는 남은 카드다. 상대 핸드에 따라 같은 스페이드도 아웃츠가 아닐 수 있다. 그래서 상대의 핸드까지 완성시키지 않는 카드만 세는 클린 아웃츠를 따로 본다.</li>
-<li>2와 4의 법칙은 아웃츠에 2를 곱하면 다음 한 장, 4를 곱하면 리버까지의 대략적인 확률이다. 아웃츠 9장이면 36%로, 정확한 값 35.0%와 1%포인트 차이다. 아웃츠가 8장을 넘으면 4배 값이 눈에 띄게 부풀기 시작한다.</li>
+<li>2와 4의 법칙은 아웃츠에 2를 곱하면 다음 한 장, 4를 곱하면 리버까지의 대략적인 확률이다. 아웃츠 9장이면 36%로, 정확한 값 35.0%와 1%포인트 차이다. 아웃츠가 8장을 넘으면 4배 값이 눈에 띄게 부풀기 시작한다. 두 장이 다 와야 하는 백도어 드로우는 아웃츠 1장 정도로 친다.</li>
 </ul>
 </blockquote>
 <h2>먼저 알아 둘 용어</h2>
@@ -119,6 +119,10 @@ th{background:var(--code-bg);font-weight:700}
 <tr>
 <td>손패</td>
 <td>나만 보는 카드 2장. 이 시리즈에서는 T♠9♠다(T는 10, ♠는 스페이드 무늬)</td>
+</tr>
+<tr>
+<td>무늬</td>
+<td>카드의 네 가지 모양. ♠ 스페이드, ♥ 하트, ♦ 다이아몬드, ♣ 클럽. 무늬마다 2부터 A까지 13장씩, 모두 52장이다</td>
 </tr>
 <tr>
 <td>보드</td>
@@ -208,6 +212,14 @@ th{background:var(--code-bg);font-weight:700}
 <td>한두 장이 더 오면 완성되는 미완성 핸드. T♠9♠는 보드의 K♠6♠와 합쳐 스페이드가 4장이라 플러시 드로우다. 네 장이 이어져 양쪽 끝 어느 숫자가 와도 스트레이트가 되는 것(예: 7-8-9-T)은 오픈엔드 스트레이트 드로우라고 한다</td>
 </tr>
 <tr>
+<td>거트샷</td>
+<td>가운데 한 숫자가 비어 있어 그 숫자 하나로만 완성되는 스트레이트 드로우(예: Q-J-T-8에서 9). 아웃츠 4장</td>
+</tr>
+<tr>
+<td>백도어 드로우</td>
+<td>턴과 리버 두 장이 모두 와야 완성되는 드로우. 런너러너 드로우라고도 한다</td>
+</tr>
+<tr>
 <td>런아웃</td>
 <td>아직 깔리지 않은 턴과 리버가 실제로 깔리는 조합 하나</td>
 </tr>
@@ -291,6 +303,39 @@ th{background:var(--code-bg);font-weight:700}
 </tbody>
 </table></div>
 <p>이 표에서 기억할 만한 감각은 두 가지다. 포켓 페어로 셋을 맞추는 건 대략 여덟 번에 한 번이고, 수딧 카드가 플랍에서 바로 플러시가 되는 일은 거의 없다. 수딧의 가치는 대부분 플러시 드로우에서 나온다. 예시 핸드의 T♠9♠도 그 10.9%에 들어간 경우다.</p>
+<figure>
+<svg viewbox="0 0 560 296" role="img" aria-label="외워둘 확률 6가지를 비교한 가로 막대 그래프">
+<text x="280" y="24" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">외워둘 확률 6가지 (%)</text>
+<text x="254" y="64" text-anchor="end" font-size="14" fill="currentColor">수딧 2장을 받는다</text>
+<rect x="262" y="48" width="214.3" height="22" rx="3" fill="#38bdf8"></rect>
+<text x="482.3" y="64" font-size="14" font-weight="700" fill="currentColor">23.5%</text>
+<text x="254" y="102" text-anchor="end" font-size="14" fill="currentColor">포켓 페어가 플랍에서 셋 이상</text>
+<rect x="262" y="86" width="107.6" height="22" rx="3" fill="#38bdf8"></rect>
+<text x="375.6" y="102" font-size="14" font-weight="700" fill="currentColor">11.8%</text>
+<text x="254" y="140" text-anchor="end" font-size="14" fill="currentColor">수딧이 플랍에서 플러시 드로우</text>
+<rect x="262" y="124" width="99.4" height="22" rx="3" fill="#38bdf8"></rect>
+<text x="367.4" y="140" font-size="14" font-weight="700" fill="currentColor">10.9%</text>
+<text x="254" y="178" text-anchor="end" font-size="14" fill="currentColor">포켓 페어를 받는다</text>
+<rect x="262" y="162" width="53.8" height="22" rx="3" fill="#38bdf8"></rect>
+<text x="321.8" y="178" font-size="14" font-weight="700" fill="currentColor">5.9%</text>
+<text x="254" y="216" text-anchor="end" font-size="14" fill="currentColor">수딧이 플랍에서 플러시 완성</text>
+<rect x="262" y="200" width="7.3" height="22" rx="3" fill="#38bdf8"></rect>
+<text x="275.3" y="216" font-size="14" font-weight="700" fill="currentColor">0.8%</text>
+<text x="254" y="254" text-anchor="end" font-size="14" fill="currentColor">AA를 받는다</text>
+<rect x="262" y="238" width="4.1" height="22" rx="3" fill="#38bdf8"></rect>
+<text x="272.1" y="254" font-size="14" font-weight="700" fill="currentColor">0.45%</text>
+<text x="280" y="286" text-anchor="middle" font-size="13" fill="currentColor" opacity="0.75">조합 수로 계산, pokerMath.ts 실행(Node.js 24)</text>
+</svg>
+<figcaption>막대 길이는 확률에 비례한다. 수딧이 플랍에서 바로 플러시를 완성하는 0.8%는 플러시 드로우가 되는 10.9%의 약 13분의 1이다.</figcaption>
+</figure>
+
+<h3>예제: AK를 받을 확률</h3>
+<ol>
+<li>A 4장과 K 4장을 하나씩 고르는 조합은 4 × 4 = 16가지다.</li>
+<li>카드 2장을 받는 전체 조합은 C(52, 2) = 52 × 51 / 2 = 1,326가지다.</li>
+<li>16 / 1,326 = 1.21%다. 이 중 무늬가 같은 AK(AKs)는 4가지라 4 / 1,326 = 0.30%다.</li>
+</ol>
+<p>답: AK는 약 1.2%, 대략 83판에 한 번 받는다. 특정 페어(AA, 0.45%)보다 2.7배 자주 온다. 페어는 같은 숫자 4장 중 2장을 고르는 6가지뿐이고, AK는 16가지라서다.</p>
 <h2>규칙 2: 에쿼티</h2>
 <p>에쿼티(equity)는 지금 상태에서 남은 카드를 끝까지 깔았을 때 내가 팟을 가져갈 몫이다. 승률과 거의 같은 말이지만, 비기면 팟을 나누므로 무승부를 반으로 쳐서 더한다.</p>
 <p>에쿼티는 내 카드만으로 정해지지 않는다. 상대가 무엇을 들었는지에 따라 달라진다. 같은 T♠9♠를 상대 핸드 세 가지와 붙여 남은 턴과 리버를 모두 깔아 봤다. 상대 카드 두 장도 덱에서 빠지므로 남은 카드는 45장이고, 리버까지의 경우의 수는 C(45, 2) = 990가지다.</p>
@@ -326,14 +371,96 @@ th{background:var(--code-bg);font-weight:700}
 <li><strong>6♥6♣(셋)</strong>: 스페이드가 나와도 보드가 페어가 되면 상대가 풀하우스를 만든다. 그래서 262 / 990 = 26.5%로 떨어진다.</li>
 <li><strong>A♠Q♠(더 높은 플러시 드로우)</strong>: 스페이드가 나오면 대개 상대가 더 높은 플러시를 만든다. 남는 것은 T나 9로 페어 이상을 만드는 162가지와 스트레이트 19가지(7♠8♠ 스트레이트 플러시 포함)로, 181 / 990 = 18.3%다.</li>
 </ul>
+<figure>
+<svg viewbox="0 0 560 254" role="img" aria-label="T♠9♠가 상대 핸드 세 가지를 상대로 990가지 런아웃에서 이기는 수를 보여 주는 막대 그래프">
+<text x="280" y="24" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">T♠9♠의 990가지 런아웃 결과</text>
+<text x="20" y="58" font-size="14" fill="currentColor">상대 K♥Q♣ (탑 페어)</text>
+<rect x="20" y="64" width="200.6" height="24" fill="#22c55e"></rect>
+<rect x="220.6" y="64" width="319.4" height="24" fill="#9ca3af"></rect>
+<text x="26" y="82" font-size="14" font-weight="700" fill="#052e16">이김 382</text>
+<text x="534" y="82" text-anchor="end" font-size="14" font-weight="700" fill="#111827">짐 608</text>
+<text x="540" y="58" text-anchor="end" font-size="14" font-weight="700" fill="currentColor">에쿼티 38.6%</text>
+<text x="20" y="120" font-size="14" fill="currentColor">상대 6♥6♣ (셋)</text>
+<rect x="20" y="126" width="137.6" height="24" fill="#22c55e"></rect>
+<rect x="157.6" y="126" width="382.4" height="24" fill="#9ca3af"></rect>
+<text x="26" y="144" font-size="14" font-weight="700" fill="#052e16">이김 262</text>
+<text x="534" y="144" text-anchor="end" font-size="14" font-weight="700" fill="#111827">짐 728</text>
+<text x="540" y="120" text-anchor="end" font-size="14" font-weight="700" fill="currentColor">에쿼티 26.5%</text>
+<text x="20" y="182" font-size="14" fill="currentColor">상대 A♠Q♠ (높은 플러시 드로우)</text>
+<rect x="20" y="188" width="95.1" height="24" fill="#22c55e"></rect>
+<rect x="115.1" y="188" width="424.9" height="24" fill="#9ca3af"></rect>
+<text x="26" y="206" font-size="14" font-weight="700" fill="#052e16">이김 181</text>
+<text x="534" y="206" text-anchor="end" font-size="14" font-weight="700" fill="#111827">짐 809</text>
+<text x="540" y="182" text-anchor="end" font-size="14" font-weight="700" fill="currentColor">에쿼티 18.3%</text>
+<text x="280" y="244" text-anchor="middle" font-size="13" fill="currentColor" opacity="0.75">보드 K♠6♠2♦, 턴과 리버 990가지 전부</text>
+</svg>
+<figcaption>초록 부분이 내가 이기는 런아웃이다. 보드 K♠6♠2♦에서 턴과 리버 C(45, 2) = 990가지를 전부 깔아 봤다. 세 경우 모두 무승부가 없어서 이기는 수를 990으로 나눈 값이 그대로 에쿼티가 된다.</figcaption>
+</figure>
+
+<h3>예제: 비기는 경우가 섞인 에쿼티</h3>
+<p>내 손패는 K♣Q♣, 상대는 K♦Q♥, 플랍은 J♣T♠2♥다. 둘 다 A나 9가 오면 같은 스트레이트가 되고, 대부분은 같은 높이의 패로 비긴다. 남은 카드 45장에서 턴과 리버 990가지를 깔아 봤다.</p>
+<ol>
+<li>내가 이기는 경우: 턴과 리버가 모두 클럽이라 내 플러시가 되는 경우다. 남은 클럽 10장에서 2장을 고르는 C(10, 2) = 45가지다.</li>
+<li>비기는 경우: 945가지, 지는 경우: 0가지다(상대는 플러시를 만들 수 없다).</li>
+<li>에쿼티 = (이긴 수 + 비긴 수 / 2) / 전체 = (45 + 945 / 2) / 990 = 517.5 / 990이다.</li>
+</ol>
+<p>답: 내 에쿼티는 52.3%, 상대는 47.7%다. 이기는 경우는 4.5%뿐인데 에쿼티가 50%를 넘는 것은 비긴 팟을 반씩 나누기 때문이다.</p>
 <h2>규칙 3: 아웃츠와 클린 아웃츠</h2>
 <p>아웃츠(outs)는 나오면 내 핸드가 이기는 핸드가 되는 남은 카드다. T♠9♠에 K♠6♠가 깔렸으니 남은 스페이드는 13 - 4 = 9장이다. 이 9장이 플러시 아웃츠다.</p>
 <p>하지만 위 표가 보여 주듯 9장이 늘 9장으로 일하지는 않는다. 상대의 핸드까지 좋게 만드는 카드는 아웃츠로 셀 수 없다. 이렇게 걸러 내고 남은 카드를 클린 아웃츠라고 한다.</p>
+<figure>
+<svg viewbox="0 0 560 344" role="img" aria-label="남은 스페이드 9장이 상대 핸드에 따라 클린 아웃츠 9장, 8장, 0장으로 바뀌는 카드 그림">
+<text x="280" y="24" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">남은 스페이드 9장 중 클린 아웃츠</text>
+<text x="20" y="56" font-size="14" font-weight="700" fill="currentColor">상대 K<tspan fill="#ef4444">♥</tspan>Q♣ (탑 페어): 클린 9장</text>
+<rect x="20" y="66" width="40" height="52" rx="5" fill="#22c55e" stroke="#22c55e"></rect><text x="40" y="89" text-anchor="middle" font-size="17" font-weight="700" fill="#052e16">A</text><text x="40" y="109" text-anchor="middle" font-size="17" fill="#052e16">♠</text>
+<rect x="68" y="66" width="40" height="52" rx="5" fill="#22c55e" stroke="#22c55e"></rect><text x="88" y="89" text-anchor="middle" font-size="17" font-weight="700" fill="#052e16">Q</text><text x="88" y="109" text-anchor="middle" font-size="17" fill="#052e16">♠</text>
+<rect x="116" y="66" width="40" height="52" rx="5" fill="#22c55e" stroke="#22c55e"></rect><text x="136" y="89" text-anchor="middle" font-size="17" font-weight="700" fill="#052e16">J</text><text x="136" y="109" text-anchor="middle" font-size="17" fill="#052e16">♠</text>
+<rect x="164" y="66" width="40" height="52" rx="5" fill="#22c55e" stroke="#22c55e"></rect><text x="184" y="89" text-anchor="middle" font-size="17" font-weight="700" fill="#052e16">8</text><text x="184" y="109" text-anchor="middle" font-size="17" fill="#052e16">♠</text>
+<rect x="212" y="66" width="40" height="52" rx="5" fill="#22c55e" stroke="#22c55e"></rect><text x="232" y="89" text-anchor="middle" font-size="17" font-weight="700" fill="#052e16">7</text><text x="232" y="109" text-anchor="middle" font-size="17" fill="#052e16">♠</text>
+<rect x="260" y="66" width="40" height="52" rx="5" fill="#22c55e" stroke="#22c55e"></rect><text x="280" y="89" text-anchor="middle" font-size="17" font-weight="700" fill="#052e16">5</text><text x="280" y="109" text-anchor="middle" font-size="17" fill="#052e16">♠</text>
+<rect x="308" y="66" width="40" height="52" rx="5" fill="#22c55e" stroke="#22c55e"></rect><text x="328" y="89" text-anchor="middle" font-size="17" font-weight="700" fill="#052e16">4</text><text x="328" y="109" text-anchor="middle" font-size="17" fill="#052e16">♠</text>
+<rect x="356" y="66" width="40" height="52" rx="5" fill="#22c55e" stroke="#22c55e"></rect><text x="376" y="89" text-anchor="middle" font-size="17" font-weight="700" fill="#052e16">3</text><text x="376" y="109" text-anchor="middle" font-size="17" fill="#052e16">♠</text>
+<rect x="404" y="66" width="40" height="52" rx="5" fill="#22c55e" stroke="#22c55e"></rect><text x="424" y="89" text-anchor="middle" font-size="17" font-weight="700" fill="#052e16">2</text><text x="424" y="109" text-anchor="middle" font-size="17" fill="#052e16">♠</text>
+<text x="20" y="146" font-size="14" font-weight="700" fill="currentColor">상대 6<tspan fill="#ef4444">♥</tspan>6♣ (셋): 클린 8장</text>
+<rect x="20" y="156" width="40" height="52" rx="5" fill="#22c55e" stroke="#22c55e"></rect><text x="40" y="179" text-anchor="middle" font-size="17" font-weight="700" fill="#052e16">A</text><text x="40" y="199" text-anchor="middle" font-size="17" fill="#052e16">♠</text>
+<rect x="68" y="156" width="40" height="52" rx="5" fill="#22c55e" stroke="#22c55e"></rect><text x="88" y="179" text-anchor="middle" font-size="17" font-weight="700" fill="#052e16">Q</text><text x="88" y="199" text-anchor="middle" font-size="17" fill="#052e16">♠</text>
+<rect x="116" y="156" width="40" height="52" rx="5" fill="#22c55e" stroke="#22c55e"></rect><text x="136" y="179" text-anchor="middle" font-size="17" font-weight="700" fill="#052e16">J</text><text x="136" y="199" text-anchor="middle" font-size="17" fill="#052e16">♠</text>
+<rect x="164" y="156" width="40" height="52" rx="5" fill="#22c55e" stroke="#22c55e"></rect><text x="184" y="179" text-anchor="middle" font-size="17" font-weight="700" fill="#052e16">8</text><text x="184" y="199" text-anchor="middle" font-size="17" fill="#052e16">♠</text>
+<rect x="212" y="156" width="40" height="52" rx="5" fill="#22c55e" stroke="#22c55e"></rect><text x="232" y="179" text-anchor="middle" font-size="17" font-weight="700" fill="#052e16">7</text><text x="232" y="199" text-anchor="middle" font-size="17" fill="#052e16">♠</text>
+<rect x="260" y="156" width="40" height="52" rx="5" fill="#22c55e" stroke="#22c55e"></rect><text x="280" y="179" text-anchor="middle" font-size="17" font-weight="700" fill="#052e16">5</text><text x="280" y="199" text-anchor="middle" font-size="17" fill="#052e16">♠</text>
+<rect x="308" y="156" width="40" height="52" rx="5" fill="#22c55e" stroke="#22c55e"></rect><text x="328" y="179" text-anchor="middle" font-size="17" font-weight="700" fill="#052e16">4</text><text x="328" y="199" text-anchor="middle" font-size="17" fill="#052e16">♠</text>
+<rect x="356" y="156" width="40" height="52" rx="5" fill="#22c55e" stroke="#22c55e"></rect><text x="376" y="179" text-anchor="middle" font-size="17" font-weight="700" fill="#052e16">3</text><text x="376" y="199" text-anchor="middle" font-size="17" fill="#052e16">♠</text>
+<rect x="404" y="156" width="40" height="52" rx="5" fill="none" stroke="#ef4444"></rect><text x="424" y="179" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor" opacity="0.6">2</text><text x="424" y="199" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.6">♠</text><line x1="408" y1="160" x2="440" y2="204" stroke="#ef4444" stroke-width="2"></line>
+<text x="20" y="236" font-size="14" font-weight="700" fill="currentColor">상대 A♠Q♠: 클린 0장</text>
+<rect x="20" y="246" width="40" height="52" rx="5" fill="none" stroke="#9ca3af"></rect><text x="40" y="269" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.5">A</text><text x="40" y="289" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.5">♠</text>
+<rect x="68" y="246" width="40" height="52" rx="5" fill="none" stroke="#9ca3af"></rect><text x="88" y="269" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.5">Q</text><text x="88" y="289" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.5">♠</text>
+<rect x="116" y="246" width="40" height="52" rx="5" fill="none" stroke="#ef4444"></rect><text x="136" y="269" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor" opacity="0.6">J</text><text x="136" y="289" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.6">♠</text><line x1="120" y1="250" x2="152" y2="294" stroke="#ef4444" stroke-width="2"></line>
+<rect x="164" y="246" width="40" height="52" rx="5" fill="none" stroke="#ef4444"></rect><text x="184" y="269" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor" opacity="0.6">8</text><text x="184" y="289" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.6">♠</text><line x1="168" y1="250" x2="200" y2="294" stroke="#ef4444" stroke-width="2"></line>
+<rect x="212" y="246" width="40" height="52" rx="5" fill="none" stroke="#ef4444"></rect><text x="232" y="269" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor" opacity="0.6">7</text><text x="232" y="289" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.6">♠</text><line x1="216" y1="250" x2="248" y2="294" stroke="#ef4444" stroke-width="2"></line>
+<rect x="260" y="246" width="40" height="52" rx="5" fill="none" stroke="#ef4444"></rect><text x="280" y="269" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor" opacity="0.6">5</text><text x="280" y="289" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.6">♠</text><line x1="264" y1="250" x2="296" y2="294" stroke="#ef4444" stroke-width="2"></line>
+<rect x="308" y="246" width="40" height="52" rx="5" fill="none" stroke="#ef4444"></rect><text x="328" y="269" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor" opacity="0.6">4</text><text x="328" y="289" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.6">♠</text><line x1="312" y1="250" x2="344" y2="294" stroke="#ef4444" stroke-width="2"></line>
+<rect x="356" y="246" width="40" height="52" rx="5" fill="none" stroke="#ef4444"></rect><text x="376" y="269" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor" opacity="0.6">3</text><text x="376" y="289" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.6">♠</text><line x1="360" y1="250" x2="392" y2="294" stroke="#ef4444" stroke-width="2"></line>
+<rect x="404" y="246" width="40" height="52" rx="5" fill="none" stroke="#ef4444"></rect><text x="424" y="269" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor" opacity="0.6">2</text><text x="424" y="289" text-anchor="middle" font-size="17" fill="currentColor" opacity="0.6">♠</text><line x1="408" y1="250" x2="440" y2="294" stroke="#ef4444" stroke-width="2"></line>
+<rect x="20" y="320" width="14" height="14" rx="2" fill="#22c55e" stroke="#22c55e"></rect><text x="40" y="333" font-size="14" fill="currentColor">이기는 카드</text>
+<rect x="160" y="320" width="14" height="14" rx="2" fill="none" stroke="#ef4444"></rect><line x1="161" y1="321" x2="173" y2="333" stroke="#ef4444" stroke-width="1.5"></line><text x="180" y="333" font-size="14" fill="currentColor">와도 지는 카드</text>
+<rect x="330" y="320" width="14" height="14" rx="2" fill="none" stroke="#9ca3af"></rect><text x="350" y="333" font-size="14" fill="currentColor">덱에 없는 카드</text>
+</svg>
+<figcaption>같은 스페이드 9장이 상대 핸드에 따라 9장, 8장, 0장으로 일한다. 셋(6♥6♣)을 상대로는 2♠가 보드를 페어로 만들어 상대에게 풀하우스를 주므로 빠진다. A♠Q♠를 상대로는 A♠와 Q♠가 상대 손에 있어 덱에 없고, 나머지 7장은 상대에게 더 높은 플러시를 준다.</figcaption>
+</figure>
+
 <ul>
 <li><strong>상대가 6♥6♣(셋)일 때</strong>: 2♠가 나오면 내 플러시가 완성되지만 보드에 2가 두 장이 돼 상대는 6 풀하우스가 된다. 클린 아웃츠는 8장이다. 턴에서 앞설 확률 17.8%는 정확히 8 / 45다.</li>
 <li><strong>상대가 A♠Q♠일 때</strong>: 스페이드가 나오면 상대가 A 하이 플러시를 만든다. 플러시 아웃츠는 0장이고, 남는 아웃츠는 T와 9 여섯 장(6 / 45 = 13.3%)뿐이다.</li>
 </ul>
 <p>그래서 아웃츠를 셀 때는 "무엇이 나오면 내가 좋아지나"가 아니라 "무엇이 나오면 상대를 이기나"를 물어야 한다. 상대의 핸드를 모르니 실전에서는 상대가 가질 법한 핸드 범위를 떠올리고, 그 범위에서 의심스러운 아웃츠를 깎는다. 범위를 세는 방법은 <a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-hand-combos/">3편의 콤보</a>에서 다룬다.</p>
+<h3>예제: 스트레이트 드로우의 클린 아웃츠</h3>
+<p>턴까지 깔린 보드가 9♣6♦2♦K♦이고, 내 손패는 8♥7♥, 상대는 Q♦Q♣다.</p>
+<ol>
+<li>내 핸드는 9-8-7-6이라 T나 5가 오면 스트레이트다. T 4장과 5 4장, 아웃츠는 8장이다.</li>
+<li>그런데 보드에 다이아몬드가 3장이고 상대는 Q♦를 들고 있다. T♦나 5♦가 오면 내 스트레이트보다 높은 상대의 플러시가 완성된다.</li>
+<li>이 두 장을 빼면 클린 아웃츠는 6장이다. 내 손패, 상대 손패, 보드 8장을 뺀 44장이 남으므로 6 / 44다.</li>
+</ol>
+<p>답: 리버에서 이길 확률은 13.6%다. 아웃츠 8장으로 셌다면 8 / 44 = 18.2%로 부풀었을 것이다.</p>
 <h2>규칙 4: 2와 4의 법칙</h2>
 <p>테이블에서 조합 계산을 할 수는 없다. 2와 4의 법칙은 아웃츠로 확률을 어림하는 방법이다.</p>
 <ul>
@@ -404,8 +531,82 @@ th{background:var(--code-bg);font-weight:700}
 </tbody>
 </table></div>
 <p>아웃츠가 8장 이하이면 두 어림셈 모두 정확한 값과 1%포인트 안팎이다. ×2는 아웃츠가 많을수록 조금 낮게 어림한다(15아웃 30% 대 31.9%). 문제는 아웃츠가 많을 때의 4배다. 플러시 드로우에 스트레이트 드로우까지 겹친 15아웃이면 60%로 어림되지만 실제는 54.1%다. 두 번째 카드에서 맞을 확률이 첫 카드에서 이미 맞은 경우와 겹치는데, 4배는 그 겹침을 빼지 않기 때문이다.</p>
+<figure>
+<svg viewbox="0 0 560 232" role="img" aria-label="아웃츠 9장일 때 리버까지 확률 34.97%(반올림하면 35.0%)가 턴 19.15%와 리버 15.82%로 쌓이는 모습과 4배 어림 36%를 비교한 막대">
+<text x="280" y="24" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">아웃츠 9장, 리버까지의 확률은 어떻게 쌓이나</text>
+<text x="20" y="52" font-size="14" fill="currentColor">정확한 값 34.97% (반올림하면 35.0%)</text>
+<rect x="20" y="60" width="248.9" height="30" fill="#38bdf8"></rect><text x="144.45" y="81" text-anchor="middle" font-size="14" font-weight="700" fill="#0c4a6e">턴에서 19.15%</text>
+<rect x="268.9" y="60" width="205.7" height="30" fill="#a78bfa"></rect><text x="371.75" y="81" text-anchor="middle" font-size="14" font-weight="700" fill="#2e1065">리버에서 15.82%</text>
+<text x="20" y="132" font-size="14" fill="currentColor">4배 어림 36%</text>
+<rect x="20" y="140" width="234.0" height="30" fill="#f97316"></rect><text x="137.0" y="161" text-anchor="middle" font-size="14" font-weight="700" fill="#431407">×2 = 18%</text>
+<rect x="254.0" y="140" width="234.0" height="30" fill="#f97316"></rect><text x="371.0" y="161" text-anchor="middle" font-size="14" font-weight="700" fill="#431407">×2 = 18%</text>
+<line x1="254.0" y1="140" x2="254.0" y2="170" stroke="#fff" stroke-width="2"></line>
+<line x1="20.0" y1="44" x2="20.0" y2="182" stroke="currentColor" opacity="0.1"></line><text x="20.0" y="200" text-anchor="middle" font-size="13" fill="currentColor" opacity="0.75">0%</text>
+<line x1="150.0" y1="44" x2="150.0" y2="182" stroke="currentColor" opacity="0.1"></line><text x="150.0" y="200" text-anchor="middle" font-size="13" fill="currentColor" opacity="0.75">10%</text>
+<line x1="280.0" y1="44" x2="280.0" y2="182" stroke="currentColor" opacity="0.1"></line><text x="280.0" y="200" text-anchor="middle" font-size="13" fill="currentColor" opacity="0.75">20%</text>
+<line x1="410.0" y1="44" x2="410.0" y2="182" stroke="currentColor" opacity="0.1"></line><text x="410.0" y="200" text-anchor="middle" font-size="13" fill="currentColor" opacity="0.75">30%</text>
+<line x1="540.0" y1="44" x2="540.0" y2="182" stroke="currentColor" opacity="0.1"></line><text x="540.0" y="200" text-anchor="middle" font-size="13" fill="currentColor" opacity="0.75">40%</text>
+<text x="280" y="222" text-anchor="middle" font-size="13" fill="currentColor" opacity="0.75">턴 9/47, 리버 (38/47) × (9/46)</text>
+</svg>
+<figcaption>보라색은 턴은 빗나가고 리버에서 맞는 몫이다. 이 몫은 턴에서 빗나간 38/47의 경우에서만 생기므로 턴 몫보다 작다. 두 몫을 소수 둘째 자리까지 더하면 34.97%이고, 반올림하면 본문의 35.0%다. 4배 어림은 두 장 몫을 똑같이 18%로 쳐서 조금 크게 나온다. 아웃츠가 많을수록 턴에서 이미 맞는 경우가 늘어 리버 몫이 더 줄고, 4배와의 차이가 커진다.</figcaption>
+</figure>
+
 <p>표의 마지막 열은 8장을 넘는 아웃츠마다 1%포인트를 빼는 보정이다. 8장 이하에서는 ×4를 그대로 쓴다. 15아웃에서 60%를 53%로 끌어내려 정확한 값과 1%포인트 차이가 된다. 계산 결과로 보면 아웃츠가 9장 이상이면 이 보정을 쓰는 편이 낫다.</p>
 <p>예시 핸드에 적용하면 플러시 아웃츠 9장은 턴에서 약 18%, 리버까지 약 36%다. 다만 ×4 값을 한 번의 콜 판단에 그대로 쓸 수 있는 건, 리버까지 추가 베팅 없이 두 장을 다 볼 수 있을 때(예: 콜하면 올인이 될 때)뿐이다. 이 18%와 36%가 콜할지 정하는 재료가 된다. 다음 편에서 이 숫자를 팟 크기와 비교한다.</p>
+<h3>예제: 플러시 드로우와 거트샷이 겹칠 때</h3>
+<p>내 손패는 J♥T♥, 플랍은 Q♥8♣3♥다. 하트가 4장이고, 9가 오면 Q-J-T-9-8 스트레이트다.</p>
+<ol>
+<li>플러시 아웃츠: 하트 13장 중 보이는 4장을 빼면 9장이다.</li>
+<li>스트레이트 아웃츠: 9가 4장인데 9♥는 1에서 이미 셌으므로 3장만 더한다. 합은 12장이다.</li>
+<li>턴 한 장: 12 × 2 = 24%(정확한 값 25.5%).</li>
+<li>리버까지: 12 × 4 = 48%인데 8장을 넘으므로 12 - 8 = 4를 빼서 44%(정확한 값 45.0%).</li>
+</ol>
+<p>답: 턴에서 약 24%, 리버까지 약 44%다. 겹치는 9♥를 두 번 세면 13장이 되어 ×4로 52%, 보정해도 47%로 부푼다(정확한 값은 12장 기준 45.0%).</p>
+<h2>더 깊게: 아웃츠 20장까지의 오차와 백도어 드로우</h2>
+<h3>어림셈은 어디까지 믿을 수 있나</h3>
+<p>위 표는 아웃츠 6가지만 봤다. 1장부터 20장까지 전부 계산해 보면 어림셈이 어디서 무너지는지 보인다. 정확한 값은 1 - C(47 - x, 2) / C(47, 2)이고, 풀어 쓰면 x / 47 + (47 - x) / 47 × x / 46이다. 앞 항이 턴, 뒤 항이 "턴은 빗나가고 리버에서" 맞는 몫이다.</p>
+<figure>
+<svg viewbox="0 0 560 364" role="img" aria-label="아웃츠 1장부터 20장까지 리버까지 완성 확률의 정확한 값, 4배 어림, 보정 어림을 비교한 선 그래프">
+<text x="280" y="24" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">리버까지 완성 확률: 정확한 값과 어림셈</text>
+<line x1="56" y1="300.0" x2="536" y2="300.0" stroke="currentColor" opacity="0.1"></line><text x="50" y="305.0" text-anchor="end" font-size="13" fill="currentColor" opacity="0.75">0%</text>
+<line x1="56" y1="240.0" x2="536" y2="240.0" stroke="currentColor" opacity="0.1"></line><text x="50" y="245.0" text-anchor="end" font-size="13" fill="currentColor" opacity="0.75">20%</text>
+<line x1="56" y1="180.0" x2="536" y2="180.0" stroke="currentColor" opacity="0.1"></line><text x="50" y="185.0" text-anchor="end" font-size="13" fill="currentColor" opacity="0.75">40%</text>
+<line x1="56" y1="120.0" x2="536" y2="120.0" stroke="currentColor" opacity="0.1"></line><text x="50" y="125.0" text-anchor="end" font-size="13" fill="currentColor" opacity="0.75">60%</text>
+<line x1="56" y1="60.0" x2="536" y2="60.0" stroke="currentColor" opacity="0.1"></line><text x="50" y="65.0" text-anchor="end" font-size="13" fill="currentColor" opacity="0.75">80%</text>
+<text x="56.0" y="318" text-anchor="middle" font-size="13" fill="currentColor" opacity="0.75">1</text>
+<text x="157.05263157894737" y="318" text-anchor="middle" font-size="13" fill="currentColor" opacity="0.75">5</text>
+<text x="232.8421052631579" y="318" text-anchor="middle" font-size="13" fill="currentColor" opacity="0.75">8</text>
+<text x="283.36842105263156" y="318" text-anchor="middle" font-size="13" fill="currentColor" opacity="0.75">10</text>
+<text x="409.6842105263158" y="318" text-anchor="middle" font-size="13" fill="currentColor" opacity="0.75">15</text>
+<text x="536.0" y="318" text-anchor="middle" font-size="13" fill="currentColor" opacity="0.75">20</text>
+<text x="296.0" y="336" text-anchor="middle" font-size="14" fill="currentColor">아웃츠 (장)</text>
+<line x1="232.8421052631579" y1="60" x2="232.8421052631579" y2="300" stroke="currentColor" opacity="0.35"></line>
+<polyline points="56.0,288.0 81.3,276.0 106.5,264.0 131.8,252.0 157.1,240.0 182.3,228.0 207.6,216.0 232.8,204.0 258.1,192.0 283.4,180.0 308.6,168.0 333.9,156.0 359.2,144.0 384.4,132.0 409.7,120.0 434.9,108.0 460.2,96.0 485.5,84.0 510.7,72.0 536.0,60.0" fill="none" stroke="#f97316" stroke-width="2.5"></polyline>
+<polyline points="56.0,288.0 81.3,276.0 106.5,264.0 131.8,252.0 157.1,240.0 182.3,228.0 207.6,216.0 232.8,204.0 258.1,195.0 283.4,186.0 308.6,177.0 333.9,168.0 359.2,159.0 384.4,150.0 409.7,141.0 434.9,132.0 460.2,123.0 485.5,114.0 510.7,105.0 536.0,96.0" fill="none" stroke="#38bdf8" stroke-width="2.5"></polyline>
+<polyline points="56.0,287.2 81.3,274.7 106.5,262.5 131.8,250.6 157.1,238.9 182.3,227.6 207.6,216.5 232.8,205.6 258.1,195.1 283.4,184.8 308.6,174.8 333.9,165.1 359.2,155.7 384.4,146.5 409.7,137.7 434.9,129.0 460.2,120.7 485.5,112.7 510.7,104.9 536.0,97.4" fill="none" stroke="#22c55e" stroke-width="2.5"></polyline>
+<line x1="66" y1="66" x2="94" y2="66" stroke="#f97316" stroke-width="4"></line><text x="102" y="71" font-size="14" fill="currentColor">×4 (20장에서 80%)</text>
+<line x1="66" y1="88" x2="94" y2="88" stroke="#38bdf8" stroke-width="4"></line><text x="102" y="93" font-size="14" fill="currentColor">보정 (20장에서 68%)</text>
+<line x1="66" y1="110" x2="94" y2="110" stroke="#22c55e" stroke-width="4"></line><text x="102" y="115" font-size="14" fill="currentColor">정확한 값 (20장에서 67.5%)</text>
+<text x="236.8421052631579" y="292" font-size="13" fill="currentColor" opacity="0.75">8장</text>
+<text x="280" y="356" text-anchor="middle" font-size="13" fill="currentColor" opacity="0.75">모르는 카드 47장 기준, pokerMath.ts 실행(Node.js 24)</text>
+</svg>
+<figcaption>8장까지는 세 선이 거의 겹친다. 그 뒤로 ×4(주황)는 정확한 값(초록)에서 점점 멀어지고, 8장을 넘는 만큼 빼는 보정(하늘색)은 20장까지 1.2%포인트 안에 머문다.</figcaption>
+</figure>
+
+<p>계산 결과에서 읽을 수 있는 것은 세 가지다.</p>
+<ul>
+<li>×4의 오차는 8장까지 0.5%포인트 이하다. 9장에서 1.0, 12장에서 3.0, 15장에서 5.9, 20장에서 12.5%포인트로 빠르게 커진다.</li>
+<li>8장을 넘는 만큼 빼는 보정은 1장부터 20장까지 오차가 -1.2에서 +0.5%포인트 사이다. 테이블에서 쓸 어림셈으로는 이 정도면 충분하다.</li>
+<li>×2는 늘 조금 낮게 나온다. 다음 한 장의 정확한 값은 x / 47, 즉 아웃츠 1장마다 약 2.13%라서, 20장이면 42.6%인데 ×2는 40%다.</li>
+</ul>
+<h3>백도어 드로우: 두 장이 다 와야 하는 드로우</h3>
+<p>플랍에서 같은 무늬가 3장뿐이어도 턴과 리버에 그 무늬가 연달아 나오면 플러시가 된다. 이렇게 두 장이 모두 필요한 드로우를 백도어(런너러너) 드로우라고 한다. 아웃츠로 세기 어려워 보이지만 직접 계산하면 감이 잡힌다.</p>
+<ol>
+<li><strong>백도어 플러시</strong>: 손패 A♥5♥, 플랍 K♥8♣2♠이면 하트가 3장이고 남은 하트는 10장이다. 턴과 리버가 모두 하트일 경우는 C(10, 2) = 45가지라 45 / 1,081 = 4.2%다.</li>
+<li><strong>백도어 스트레이트</strong>: 손패 9♦8♣, 플랍 K♠7♥2♣이면 9-8-7에 두 장을 이어 붙여야 한다. T-J, 6-T, 5-6 세 쌍이 각각 4 × 4 = 16가지라 48 / 1,081 = 4.4%다.</li>
+<li><strong>비교</strong>: 아웃츠 1장으로 리버까지 맞을 확률은 4.3%다.</li>
+</ol>
+<p>그래서 백도어 드로우 하나는 대략 아웃츠 1장으로 쳐서 다른 아웃츠에 더해 어림할 수 있다. 다만 이 값은 핸드가 완성될 확률이지 이길 확률이 아니다. 백도어 플러시도 클린 아웃츠처럼 상대 핸드에 따라 다시 깎아야 한다.</p>
 <h2>스스로 점검</h2>
 <p>답을 먼저 떠올려 본 뒤 펼쳐 보자.</p>
 <details>
@@ -423,8 +624,13 @@ th{background:var(--code-bg);font-weight:700}
 <p>턴과 리버 두 장 모두 아웃츠가 나오는 경우를 4배가 두 번 세기 때문이다. 아웃츠가 많을수록 이 겹침이 커져 4배가 부풀고, 8장을 넘는 아웃츠마다 1%포인트를 빼면 정확한 값에 가까워진다.</p>
 </details>
 
+<details>
+<summary>4. 플랍에서 백도어 플러시 드로우만 있다면 아웃츠 몇 장 정도로 쳐서 어림하면 될까?</summary>
+<p>약 1장이다. 턴과 리버가 모두 그 무늬일 확률은 남은 10장 중 2장, 45 / 1,081 = 4.2%로, 아웃츠 1장이 리버까지 맞을 확률 4.3%와 거의 같다.</p>
+</details>
+
 <h2>정리: 확률은 상대 핸드와 같이 센다</h2>
-<p>외워둘 확률 몇 개로 시작 카드와 플랍의 감을 잡고, 아웃츠를 세서 2와 4의 법칙으로 완성 확률을 어림한다. 다만 그 확률은 내가 이길 확률이 아니라 내 핸드가 완성될 확률이다. 같은 T♠9♠가 상대에 따라 38.6%에서 18.3%까지 움직인 것처럼, 에쿼티는 상대 핸드와 함께 셀 때만 의미가 있다. <a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-call-decision/">다음 편</a>에서는 이 확률을 팟 오즈, 기대값, 임플라이드 오즈와 맞대어 콜할지 정한다.</p>
+<p>외워둘 확률 몇 개로 시작 카드와 플랍의 감을 잡고, 아웃츠를 세서 2와 4의 법칙으로 완성 확률을 어림한다. 다만 그 확률은 내가 이길 확률이 아니라 내 핸드가 완성될 확률이다. 같은 T♠9♠가 상대에 따라 38.6%에서 18.3%까지 움직인 것처럼, 에쿼티는 상대 핸드와 함께 셀 때만 의미가 있다. <a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-call-decision/">2편: 콜할까 폴드할까</a>에서는 이 확률을 팟 오즈, 기대값, 임플라이드 오즈와 맞대어 콜할지 정한다.</p>
 <h2>포커 수학 시리즈</h2>
 <ol>
 <li>포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙 (이 글)</li>

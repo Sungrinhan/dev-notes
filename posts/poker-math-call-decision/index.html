@@ -9,8 +9,8 @@
 <meta name="description" content="팟 100달러에 상대가 50달러를 베팅한 T♠9♠ 플러시 드로우 한 핸드로 팟 오즈, 기대값(EV), 임플라이드 오즈와 리버스 임플라이드 오즈를 정리하고 TypeScript로 직접 계산한 학습 노트입니다.">
 <link rel="canonical" href="https://sungrinhan.github.io/dev-notes/posts/poker-math-call-decision/">
 <meta name="author" content="HanSungLin">
-<meta name="blog-source-sha256" content="794e5a58e5f0619b7184e701c3b04617e2f99079d5eda9b0baca41bf97ae94ce">
-<meta name="blog-body-sha256" content="bd66bdcd0e67491e8287380f2800181795922cd82aff2c07b4e2b924af5dcaf2">
+<meta name="blog-source-sha256" content="7488d9df814f039d04a658e6a8b48c5dd6f30762ab4fdb1f081491be355e0c16">
+<meta name="blog-body-sha256" content="0c103feec4f88c1fdbf60685aded61ca268a07a7e5d49e431b2c9df63e5654b0">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:title" content="콜할까 폴드할까: 팟 오즈, 기대값, 임플라이드 오즈">
@@ -27,7 +27,7 @@
 <meta name="twitter:title" content="콜할까 폴드할까: 팟 오즈, 기대값, 임플라이드 오즈">
 <meta name="twitter:description" content="팟 100달러에 상대가 50달러를 베팅한 T♠9♠ 플러시 드로우 한 핸드로 팟 오즈, 기대값(EV), 임플라이드 오즈와 리버스 임플라이드 오즈를 정리하고 TypeScript로 직접 계산한 학습 노트입니다.">
 <meta name="twitter:image" content="https://sungrinhan.github.io/dev-notes/posts/poker-math-call-decision/hero.webp">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "콜할까 폴드할까: 팟 오즈, 기대값, 임플라이드 오즈", "description": "팟 100달러에 상대가 50달러를 베팅한 T♠9♠ 플러시 드로우 한 핸드로 팟 오즈, 기대값(EV), 임플라이드 오즈와 리버스 임플라이드 오즈를 정리하고 TypeScript로 직접 계산한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/poker-math-call-decision/hero.webp", "datePublished": "2026-12-11", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 1309, "keywords": "포커, 포커 수학, 팟 오즈, 기대값, 임플라이드 오즈", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/poker-math-call-decision/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "콜할까 폴드할까: 팟 오즈, 기대값, 임플라이드 오즈", "description": "팟 100달러에 상대가 50달러를 베팅한 T♠9♠ 플러시 드로우 한 핸드로 팟 오즈, 기대값(EV), 임플라이드 오즈와 리버스 임플라이드 오즈를 정리하고 TypeScript로 직접 계산한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/poker-math-call-decision/hero.webp", "datePublished": "2026-12-11", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 2457, "keywords": "포커, 포커 수학, 팟 오즈, 기대값, 임플라이드 오즈", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/poker-math-call-decision/"}}</script>
 <style>
 :root{--bg:#fafaf9;--surface:#fff;--text:#1c1917;--muted:#57534e;--soft:#78716c;--accent:#0f766e;--accent-soft:#ccfbf1;--accent-deep:#115e59;--border:#e7e5e4;--code-bg:#f5f5f4;--warn:#b91c1c;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04)}
 @media (prefers-color-scheme:dark){:root{--bg:#18181b;--surface:#27272a;--text:#fafafa;--muted:#a1a1aa;--soft:#92929c;--accent:#2dd4bf;--accent-soft:#134e4a;--accent-deep:#99f6e4;--border:#3f3f46;--code-bg:#1f1f23;--warn:#fca5a5;--shadow:0 1px 3px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.3)}}
@@ -88,10 +88,10 @@ th{background:var(--code-bg);font-weight:700}
 <p class="kicker">포커 수학 시리즈 2편</p>
 <h1>콜할까 폴드할까: 팟 오즈, 기대값, 임플라이드 오즈</h1>
 <p class="dek">팟 100달러에 상대가 50달러를 베팅한 T♠9♠ 플러시 드로우 한 핸드로 팟 오즈, 기대값(EV), 임플라이드 오즈와 리버스 임플라이드 오즈를 정리하고 TypeScript로 직접 계산한 학습 노트입니다.</p>
-<p class="byline"><strong>HanSungLin</strong> &middot; 2026-12-11 &middot; 읽는 데 6분</p>
+<p class="byline"><strong>HanSungLin</strong> &middot; 2026-12-11 &middot; 읽는 데 12분</p>
 </header>
 <figure class="hero"><img src="hero.webp" alt="T♠9♠와 보드 K♠6♠2♦ 카드 그림, 그리고 콜에 필요한 승률 25%, 턴 한 장 19.1%, 리버까지 35.0%를 비교한 막대 차트" width="1200" height="630" fetchpriority="high"></figure>
-<!--bs-body:start--><p><a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/">1편</a>에서 T♠9♠ 플러시 드로우의 확률을 셌다. 아웃츠 9장, 턴에서 약 19%, 리버까지 약 35%다. 하지만 확률만으로는 콜할지 정할 수 없다. 35%로 이기는 내기라도 걸린 돈이 얼마냐에 따라 좋은 내기가 되기도 하고 나쁜 내기가 되기도 한다. 이 글은 유튜브 TryBluff 채널의 영상 <a href="https://www.youtube.com/watch?v=fnmBnDJOvLs">「All the Poker Math You Need Fits on One Page (13 Rules)」</a>의 규칙 5~7을 정리한 노트다. 확률을 돈과 맞대는 세 가지 도구인 팟 오즈, 기대값, 임플라이드 오즈를 다룬다.</p>
+<!--bs-body:start--><p><a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/">1편의 아웃츠와 2와 4의 법칙</a>에서 T♠9♠ 플러시 드로우의 확률을 셌다. 아웃츠 9장, 턴에서 약 19%, 리버까지 약 35%다. 하지만 확률만으로는 콜할지 정할 수 없다. 35%로 이기는 내기라도 걸린 돈이 얼마냐에 따라 좋은 내기가 되기도 하고 나쁜 내기가 되기도 한다. 이 글은 유튜브 TryBluff 채널의 영상 <a href="https://www.youtube.com/watch?v=fnmBnDJOvLs">「All the Poker Math You Need Fits on One Page (13 Rules)」</a>의 규칙 5~7을 정리한 노트다. 확률을 돈과 맞대는 세 가지 도구인 팟 오즈, 기대값, 임플라이드 오즈를 다룬다.</p>
 <blockquote>
 <p><strong>핵심 요약</strong></p>
 <ul>
@@ -142,6 +142,26 @@ th{background:var(--code-bg);font-weight:700}
 <tr>
 <td>스택</td>
 <td>한 사람이 테이블에 가지고 있는 칩</td>
+</tr>
+<tr>
+<td>거트샷</td>
+<td>가운데 한 장이 비어 있는 스트레이트 드로우. 예: 7-8-T-J에서 9를 기다린다. 아웃츠 4장</td>
+</tr>
+<tr>
+<td>오픈엔드 스트레이트 드로우</td>
+<td>양쪽 끝 어느 쪽이 와도 완성되는 스트레이트 드로우. 예: 7-8-9-T에서 6이나 J. 아웃츠 8장</td>
+</tr>
+<tr>
+<td>오버카드</td>
+<td>보드의 어떤 카드보다 높은 손패 카드. 두 장 다 오버카드면 어느 쪽이 짝을 맞춰도 탑 페어가 돼 아웃츠 6장으로 센다</td>
+</tr>
+<tr>
+<td>콤보 드로우</td>
+<td>플러시 드로우와 스트레이트 드로우처럼 두 드로우를 함께 가진 것. 3편의 콤보(카드 조합 수)와는 다른 말이다</td>
+</tr>
+<tr>
+<td>C(n, k)</td>
+<td>n장에서 k장을 고르는 가짓수. 예: C(47, 2) = 47 × 46 / 2 = 1,081</td>
 </tr>
 <tr>
 <td>블러프</td>
@@ -215,7 +235,34 @@ th{background:var(--code-bg);font-weight:700}
 </tr>
 </tbody>
 </table></div>
-<p>상대가 크게 벨수록 필요 승률이 올라간다. 그래도 팟 크기 베팅이 33.3%이고, 팟의 2배를 베팅해야 40%가 된다. 같은 표는 <a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-bluff/">4편</a>에서 블러프하는 쪽의 시점으로 다시 나온다.</p>
+<figure>
+<svg viewbox="0 0 560 230" role="img" aria-label="콜한 뒤 전체 팟 200달러를 내 콜 50, 원래 팟 100, 상대 베팅 50으로 나눈 막대. 내가 낼 돈 50이 전체의 25%다">
+<text x="280" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">콜한 뒤 전체 팟 200달러</text>
+<rect x="20" y="48" width="130" height="56" fill="#f97316"></rect>
+<rect x="150" y="48" width="260" height="56" fill="#38bdf8"></rect>
+<rect x="410" y="48" width="130" height="56" fill="#a78bfa"></rect>
+<text x="85" y="82" text-anchor="middle" font-size="17" fill="#111827">내 콜 50</text>
+<text x="280" y="82" text-anchor="middle" font-size="17" fill="#111827">원래 팟 100</text>
+<text x="475" y="82" text-anchor="middle" font-size="17" fill="#111827">상대 50</text>
+<path d="M22 114 V122 H148 V114" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+<path d="M152 114 V122 H538 V114" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+<text x="85" y="146" text-anchor="middle" font-size="16" fill="currentColor">낼 돈 50</text>
+<text x="345" y="146" text-anchor="middle" font-size="16" fill="currentColor">이기면 받는 돈 150</text>
+<text x="280" y="186" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">본전 승률 = 50 / 200 = 25%</text>
+<text x="280" y="214" text-anchor="middle" font-size="15" fill="currentColor">비율로는 150 : 50 = 3 : 1, 네 번에 한 번 이기면 본전</text>
+</svg>
+<figcaption>팟 오즈를 막대로 본 모습. 콜한 뒤의 전체 팟에서 내가 낸 몫이 곧 본전 승률이다. 예시 핸드에서는 200달러 중 50달러, 25%다.</figcaption>
+</figure>
+
+<p>상대가 크게 벨수록 필요 승률이 올라간다. 그래도 팟 크기 베팅이 33.3%이고, 팟의 2배를 베팅해야 40%가 된다. 같은 표는 <a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-bluff/">4편의 블러프 계산</a>에서 블러프하는 쪽의 시점으로 다시 나온다.</p>
+<h3>예제: 오픈엔드 드로우로 올인을 받았을 때</h3>
+<p>팟 60달러에 상대가 남은 칩 20달러를 모두 걸었다(올인). 내 손패는 오픈엔드 스트레이트 드로우로 아웃츠가 8장이다. 상대가 올인이라 더 베팅할 칩이 없으므로 리버까지 두 장을 다 본다.</p>
+<ol>
+<li>필요 승률: 20 / (60 + 20 + 20) = 20%다. 1/3 팟 베팅이므로 표의 값과 같다.</li>
+<li>리버까지 맞출 확률: 1 - C(39, 2) / C(47, 2) = 340 / 1,081 = 31.5%다.</li>
+<li>비교: 31.5% &gt; 20%다.</li>
+</ol>
+<p>답: 콜한다. 아웃츠가 깨끗하다면 필요 승률보다 11.5%포인트 여유가 있다.</p>
 <h2>규칙 6: 기대값(EV)</h2>
 <p>팟 오즈 비교는 "콜해도 되나"에 답한다. 기대값(expected value, EV)은 "콜하면 평균 얼마를 버나"에 답한다.</p>
 <blockquote>
@@ -245,23 +292,207 @@ th{background:var(--code-bg);font-weight:700}
 </tbody>
 </table></div>
 <p>리버까지의 확률 378 / 1,081은 1편 표의 35.0%를 1 - C(38, 2) / C(47, 2)로 계산해 분수로 쓴 것이다. 턴 한 장의 EV는 턴에서 못 맞추면 폴드하고, 맞아도 돈을 더 받지 못한다고 가정한 값이다. 같은 드로우인데 결론이 갈린다. 상대가 50달러로 올인했다면 두 장을 다 보므로 35.0% &gt; 25%이고 콜이 한 번에 평균 약 20달러를 번다. 상대에게 칩이 더 남아 있어 턴에 또 베팅할 수 있다면, 지금 콜로 확실히 보는 건 턴 한 장뿐이다. 그러면 19.1% &lt; 25%이고 콜은 평균 11.70달러를 잃는다.</p>
+<figure>
+<svg viewbox="0 0 560 330" role="img" aria-label="결정 나무. 폴드하면 0달러, 콜하면 50달러를 내고 9/47 확률로 150달러를 얻고 38/47 확률로 50달러를 잃는다. 콜의 EV는 -11.70달러다">
+<rect x="10" y="125" width="100" height="50" rx="8" fill="none" stroke="currentColor"></rect>
+<text x="60" y="156" text-anchor="middle" font-size="17" fill="currentColor">결정</text>
+<rect x="150" y="30" width="160" height="50" rx="8" fill="none" stroke="currentColor"></rect>
+<text x="230" y="61" text-anchor="middle" font-size="17" fill="currentColor">폴드: 0달러</text>
+<rect x="150" y="200" width="160" height="50" rx="8" fill="none" stroke="currentColor"></rect>
+<text x="230" y="231" text-anchor="middle" font-size="17" fill="currentColor">콜: 50달러 냄</text>
+<line x1="110" y1="150" x2="150" y2="55" stroke="currentColor" stroke-width="1.5"></line>
+<line x1="110" y1="150" x2="150" y2="225" stroke="currentColor" stroke-width="1.5"></line>
+<rect x="370" y="140" width="180" height="50" rx="8" fill="#22c55e"></rect>
+<text x="460" y="171" text-anchor="middle" font-size="17" fill="#111827">맞음: +150달러</text>
+<rect x="370" y="240" width="180" height="50" rx="8" fill="#f97316"></rect>
+<text x="460" y="271" text-anchor="middle" font-size="17" fill="#111827">못 맞음: -50달러</text>
+<line x1="310" y1="225" x2="370" y2="165" stroke="currentColor" stroke-width="1.5"></line>
+<line x1="310" y1="225" x2="370" y2="265" stroke="currentColor" stroke-width="1.5"></line>
+<text x="318" y="178" font-size="15" fill="currentColor">9/47</text>
+<text x="318" y="280" font-size="15" fill="currentColor">38/47</text>
+<text x="280" y="318" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">EV(콜) = 9/47 × 150 - 38/47 × 50 = -11.70달러</text>
+</svg>
+<figcaption>턴 한 장만 보는 콜을 결정 나무로 그린 모습. 각 결과에 확률을 곱해 더한 값이 EV이고, 폴드의 0달러보다 작으므로 이 콜은 평균적으로 손해다.</figcaption>
+</figure>
+
 <p>2와 4의 법칙에서 어느 쪽을 쓰느냐가 여기서 갈린다. 4배는 리버까지 볼 수 있다고 보장될 때만 쓴다.</p>
+<h3>예제: 팟 크기 올인에 거트샷으로 콜하면</h3>
+<p>팟 100달러에 상대가 100달러를 올인했다. 내 손패는 안쪽 한 장만 비어 있는 스트레이트 드로우(거트샷)로 아웃츠가 4장이다. 리버까지 두 장을 다 본다.</p>
+<ol>
+<li>리버까지 맞출 확률: 1 - C(43, 2) / C(47, 2) = 178 / 1,081 = 16.5%다.</li>
+<li>이기면 받는 돈은 팟 100 + 상대 베팅 100 = 200달러, 지면 잃는 돈은 콜 100달러다.</li>
+<li>EV(콜) = (178 × 200 - 903 × 100) / 1,081 = -54,700 / 1,081 = -50.60달러다.</li>
+</ol>
+<p>답: 폴드한다. 필요 승률 33.3%의 절반에 못 미치고, 콜할 때마다 평균 50달러 넘게 잃는다.</p>
 <h2>규칙 7: 임플라이드 오즈</h2>
 <p>턴 한 장 기준으로 EV가 마이너스라면 폴드해야 할까? 아직 아니다. 플러시가 맞으면 상대에게서 돈을 더 받을 수 있다. 지금 팟에는 없지만 앞으로 들어올 돈, 이것이 임플라이드 오즈(implied odds)다.</p>
 <p>얼마를 더 받아야 하는지 거꾸로 풀 수 있다. 맞았을 때 더 받을 돈을 X라고 하면 다음 식이 0 이상이어야 한다.</p>
 <blockquote>
 <p>9/47 × (150 + X) - 38/47 × 50 ≥ 0</p>
 </blockquote>
+<figure>
+<svg viewbox="0 0 560 250" role="img" aria-label="두 막대 비교. 턴 한 장 콜이 본전이 되려면 맞았을 때 211.11달러를 받아야 한다. 지금 팟은 150달러뿐이라 앞으로 61.11달러를 더 받아야 두 막대가 같아진다">
+<text x="280" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">턴 한 장 콜이 본전이 되는 보상</text>
+<text x="20" y="62" font-size="15" fill="currentColor">필요한 보상: 38/9 × 50 = 211.11달러</text>
+<rect x="20" y="72" width="506.7" height="44" fill="#a78bfa"></rect>
+<text x="20" y="148" font-size="15" fill="currentColor">실제 보상: 지금 팟 150 + 앞으로 받을 X</text>
+<rect x="20" y="158" width="360" height="44" fill="#38bdf8"></rect>
+<rect x="380" y="158" width="146.7" height="44" fill="#fdba74"></rect>
+<text x="200" y="186" text-anchor="middle" font-size="17" fill="#111827">지금 150</text>
+<text x="453" y="186" text-anchor="middle" font-size="17" fill="#111827">X = 61.11</text>
+<text x="280" y="234" text-anchor="middle" font-size="15" fill="currentColor">맞았을 때 61.11달러를 더 받아야 두 막대 길이가 같다</text>
+</svg>
+<figcaption>임플라이드 오즈를 막대로 본 모습. 연한 주황 칸(X)은 지금 팟에는 없고 플러시가 맞은 뒤 상대에게서 받아야 하는 돈이다.</figcaption>
+</figure>
+
 <p>양변에 47을 곱하면 9 × (150 + X) ≥ 1,900이고, 풀면 X ≥ 61.11달러다. 플러시가 맞은 뒤 상대가 평균 61.11달러 이상을 더 내준다면 턴 한 장만 보는 콜도 본전 이상이다.</p>
 <p>이 숫자를 실제로 받을 수 있는지는 두 가지에 달렸다.</p>
 <ul>
 <li><strong>상대에게 그만큼 칩이 남아 있나</strong>: 상대 스택이 30달러뿐이라면 61.11달러는 받을 수 없다. 남은 스택이 임플라이드 오즈의 상한이다. 스택과 팟의 비율은 <a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-stack-bankroll/">5편의 SPR</a>에서 다룬다.</li>
 <li><strong>상대가 그 돈을 내줄까</strong>: 보드에 세 번째 스페이드가 깔리면 상대도 플러시를 의심할 수 있다. 드로우가 눈에 잘 띌수록 맞은 뒤 받는 돈은 줄어든다.</li>
 </ul>
+<h3>예제: 올인이 아니라 칩이 더 남아 있다면</h3>
+<p>규칙 5의 예제와 같은 팟 60달러, 상대 베팅 20달러, 오픈엔드 8아웃이다. 이번에는 상대에게 칩이 더 남아 있어 턴에 또 베팅할 수 있다. 지금 콜로 확실히 보는 건 턴 한 장이다.</p>
+<ol>
+<li>턴 한 장 확률: 8 / 47 = 17.0%로, 필요 승률 20%에 못 미친다. EV(콜) = (8 × 80 - 39 × 20) / 47 = -140 / 47 = -2.98달러다.</li>
+<li>맞았을 때 더 받을 돈을 X라 하면 8 × (80 + X) ≥ 39 × 20이어야 한다. 80은 지금 이기면 받는 돈(팟 60 + 상대 베팅 20)이다.</li>
+<li>풀면 X ≥ 17.50달러다.</li>
+</ol>
+<p>답: 스트레이트가 맞았을 때 상대에게서 17.50달러 이상을 더 받을 수 있다고 보면 콜한다. 같은 드로우라도 올인일 때와 칩이 남았을 때 계산이 달라진다.</p>
 <h2>리버스 임플라이드 오즈</h2>
 <p>임플라이드 오즈의 반대편도 있다. 내 핸드가 맞았는데 상대가 더 좋은 핸드를 가진 경우, 나는 맞았다고 생각하고 돈을 더 넣는다. 맞아서 더 잃는 돈, 이것이 리버스 임플라이드 오즈(reverse implied odds)다.</p>
 <p>1편에서 상대가 A♠Q♠일 때 내 스페이드는 아웃츠가 아니었다. 스페이드가 나오면 둘 다 플러시가 되고, 상대의 플러시에는 A♠가 들어가 K♠가 가장 높은 카드인 내 플러시보다 높다(7♠8♠가 함께 나와 내가 스트레이트 플러시가 되는 한 가지 경우만 예외). 내가 이 상황을 모르면 플러시를 맞춘 순간 큰 돈을 넣는다. 이 상대를 만났을 때 내 실제 에쿼티는 리버까지 18.3%로, 콜에 필요한 25%에도 못 미친다.</p>
+<figure>
+<svg viewbox="0 0 560 270" role="img" aria-label="상대 A♠Q♠를 상대로 리버까지 990가지 런아웃. 스페이드가 나온 287가지 중 286가지에서 플러시를 맞추고도 지고 1가지만 이긴다. 스페이드가 안 나온 703가지 중 180가지에서 이기고 523가지에서 진다">
+<text x="280" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">상대 A♠Q♠, 리버까지 990가지</text>
+<text x="20" y="62" font-size="18" fill="currentColor">스페이드가 나온 287가지</text>
+<rect x="20" y="72" width="211.5" height="40" fill="#f97316"></rect>
+<rect x="231.5" y="72" width="6" height="40" fill="#22c55e"></rect>
+<text x="248" y="99" font-size="18" fill="currentColor">286가지 짐, 1가지 이김</text>
+<text x="20" y="146" font-size="18" fill="currentColor">스페이드가 안 나온 703가지</text>
+<rect x="20" y="156" width="133.1" height="40" fill="#22c55e"></rect>
+<rect x="153.1" y="156" width="386.9" height="40" fill="#9ca3af"></rect>
+<text x="86.5" y="183" text-anchor="middle" font-size="18" fill="#111827">180 이김</text>
+<text x="346.5" y="183" text-anchor="middle" font-size="18" fill="#111827">523 짐</text>
+<rect x="20" y="222" width="16" height="16" fill="#f97316"></rect>
+<text x="42" y="236" font-size="17" fill="currentColor">플러시를 맞추고도 짐</text>
+<rect x="245" y="222" width="16" height="16" fill="#22c55e"></rect>
+<text x="267" y="236" font-size="17" fill="currentColor">이김</text>
+<rect x="320" y="222" width="16" height="16" fill="#9ca3af"></rect>
+<text x="342" y="236" font-size="17" fill="currentColor">맞추지 못하고 짐</text>
+</svg>
+<figcaption>막대 길이는 런아웃 수에 비례한다. 스페이드가 나오면 내 플러시가 완성되지만, 상대의 A 하이 플러시에 거의 언제나 진다. 이긴 1가지는 7♠8♠가 함께 나온 스트레이트 플러시이고, 그 칸은 보이도록 실제 비율보다 넓혔다.</figcaption>
+</figure>
+
 <p>그래서 같은 플러시 드로우라도 높은 카드로 만든 드로우가 낫다. A♠x♠(A♠와 다른 스페이드 한 장) 드로우는 맞으면 넛 플러시라 리버스 임플라이드 오즈가 거의 없고, 낮은 스페이드로 만든 드로우는 맞아도 불안하다. T♠9♠는 중간쯤이다.</p>
+<h3>예제: 맞았다고 믿은 플러시가 지는 횟수</h3>
+<p>상대가 A♠Q♠이고 내가 T♠9♠일 때, 턴과 리버 두 장이 나오는 990가지를 모두 깔아 봤다.</p>
+<ol>
+<li>내 손패, 상대 손패, 플랍까지 빼면 남은 카드는 45장이고, 그중 스페이드가 7장, 스페이드가 아닌 카드가 38장이다. 두 장이 나오는 경우는 C(45, 2) = 990가지다.</li>
+<li>스페이드가 한 장 이상 나오는 경우는 990 - C(38, 2) = 990 - 703 = 287가지다. 이때 나는 항상 플러시를 완성한다.</li>
+<li>그 287가지 중 286가지에서 상대의 A 하이 플러시에 진다. 이기는 건 7♠8♠가 함께 나오는 1가지뿐이다.</li>
+<li>내가 이기는 181가지 중 180가지는 스페이드가 안 나오고 T나 9로 페어 이상을 만들거나 스트레이트가 되는 경우다.</li>
+</ol>
+<p>답: 이 상대에게 플러시 드로우는 사실상 아웃츠가 0장이다. 플러시가 맞았다고 큰 돈을 넣으면, 맞은 경우의 거의 전부에서 그 돈을 잃는다.</p>
+<h2>더 깊게: 약한 드로우일수록 미래의 돈이 빠르게 커진다</h2>
+<p>임플라이드 오즈 식을 아웃츠 수 o에 대해 일반화하면, 턴 한 장 콜이 본전이 되기 위해 맞은 뒤 더 받아야 할 돈 X는 다음과 같다(남은 카드 47장, 팟 P, 상대 베팅 B).</p>
+<blockquote>
+<p>X = B × (47 - o) / o - (P + B)</p>
+</blockquote>
+<p>예시 핸드의 팟 100달러, 베팅 50달러에 흔한 드로우를 넣어 계산했다. 계산 코드는 pokerMath.ts의 2편 절과 같은 방식이다.</p>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
+<thead>
+<tr>
+<th>아웃츠</th>
+<th>드로우 예</th>
+<th>턴 한 장 확률</th>
+<th>턴 한 장 EV</th>
+<th>맞은 뒤 더 받아야 할 돈</th>
+<th>상대 베팅의 몇 배</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td>거트샷</td>
+<td>8.5%</td>
+<td>-32.98달러</td>
+<td>387.50달러</td>
+<td>7.75배</td>
+</tr>
+<tr>
+<td>6</td>
+<td>오버카드 두 장</td>
+<td>12.8%</td>
+<td>-24.47달러</td>
+<td>191.67달러</td>
+<td>3.83배</td>
+</tr>
+<tr>
+<td>8</td>
+<td>오픈엔드 스트레이트 드로우</td>
+<td>17.0%</td>
+<td>-15.96달러</td>
+<td>93.75달러</td>
+<td>1.88배</td>
+</tr>
+<tr>
+<td>9</td>
+<td>플러시 드로우</td>
+<td>19.1%</td>
+<td>-11.70달러</td>
+<td>61.11달러</td>
+<td>1.22배</td>
+</tr>
+<tr>
+<td>12</td>
+<td>플러시 드로우 + 거트샷</td>
+<td>25.5%</td>
+<td>+1.06달러</td>
+<td>필요 없음</td>
+<td>-</td>
+</tr>
+<tr>
+<td>15</td>
+<td>플러시 드로우 + 오픈엔드</td>
+<td>31.9%</td>
+<td>+13.83달러</td>
+<td>필요 없음</td>
+<td>-</td>
+</tr>
+</tbody>
+</table></div>
+<figure>
+<svg viewbox="0 0 560 360" role="img" aria-label="아웃츠별로 턴 한 장 콜이 본전이 되려면 맞은 뒤 더 받아야 하는 금액. 4아웃 387.50달러, 6아웃 191.67달러, 8아웃 93.75달러, 9아웃 61.11달러, 12아웃과 15아웃은 필요 없음">
+<text x="280" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">턴 한 장 콜 본전에 더 받아야 할 돈</text>
+<text x="280" y="50" text-anchor="middle" font-size="16" fill="currentColor">팟 100달러, 상대 베팅 50달러</text>
+<text x="200" y="100" text-anchor="end" font-size="17" fill="currentColor">4 거트샷</text>
+<rect x="210" y="76" width="260" height="34" fill="#38bdf8"></rect>
+<text x="478" y="100" font-size="17" fill="currentColor">387.50</text>
+<text x="200" y="146" text-anchor="end" font-size="17" fill="currentColor">6 오버카드 두 장</text>
+<rect x="210" y="122" width="128.6" height="34" fill="#38bdf8"></rect>
+<text x="346.6" y="146" font-size="17" fill="currentColor">191.67</text>
+<text x="200" y="192" text-anchor="end" font-size="17" fill="currentColor">8 오픈엔드</text>
+<rect x="210" y="168" width="62.9" height="34" fill="#38bdf8"></rect>
+<text x="280.9" y="192" font-size="17" fill="currentColor">93.75</text>
+<text x="200" y="238" text-anchor="end" font-size="17" fill="currentColor">9 플러시</text>
+<rect x="210" y="214" width="41" height="34" fill="#f97316"></rect>
+<text x="259" y="238" font-size="17" fill="currentColor">61.11</text>
+<text x="200" y="284" text-anchor="end" font-size="17" fill="currentColor">12 플러시+거트샷</text>
+<text x="210" y="284" font-size="17" fill="currentColor">필요 없음 (EV +1.06)</text>
+<text x="200" y="330" text-anchor="end" font-size="17" fill="currentColor">15 플러시+오픈엔드</text>
+<text x="210" y="330" font-size="17" fill="currentColor">필요 없음 (EV +13.83)</text>
+</svg>
+<figcaption>막대 길이는 금액에 비례한다(단위 달러). 아웃츠가 9장에서 4장으로 줄면 필요한 금액은 61.11달러에서 387.50달러로 6배 넘게 커진다. 주황 막대가 예시 핸드다.</figcaption>
+</figure>
+
+<p>표에서 세 가지가 보인다.</p>
+<ul>
+<li><strong>필요한 돈은 아웃츠가 줄수록 빠르게 커진다.</strong> 식의 (47 - o) / o 때문이다. 아웃츠가 9장에서 8장으로 한 장 줄면 61.11달러가 93.75달러로 늘고, 4장까지 줄면 387.50달러가 된다. 거트샷으로 1/2 팟 베팅을 턴 한 장 보려면, 맞았을 때 원래 팟 100달러의 거의 4배를 더 받아야 한다.</li>
+<li><strong>1/2 팟 베팅에는 아웃츠 12장이면 임플라이드 오즈가 필요 없다.</strong> 턴 한 장 확률이 필요 승률 25%를 넘으려면 아웃츠가 47 × 25% = 11.75장보다 많아야 한다. 플러시 드로우와 스트레이트 드로우가 겹친 콤보 드로우가 강한 이유다.</li>
+<li><strong>표의 아웃츠는 모두 깨끗하다는 가정이다.</strong> 오버카드 두 장의 6아웃은 페어가 돼도 상대가 더 높은 페어나 투 페어라면 진다. 아웃츠가 의심스러울수록 필요한 돈은 표보다 더 커진다. 상대가 무엇을 들었을지 세는 방법은 3편의 콤보에서 다룬다.</li>
+</ul>
+<p>결국 약한 드로우의 콜은 "맞으면 크게 받는다"는 기대에 거의 전부를 건다. 그 기대가 현실이 되려면 상대에게 칩이 충분히 남아 있고, 상대가 그 칩을 내줘야 한다. 둘 중 하나만 무너져도 계산은 손해로 돌아선다.</p>
 <h2>스스로 점검</h2>
 <p>답을 먼저 떠올려 본 뒤 펼쳐 보자.</p>
 <details>
@@ -279,8 +510,13 @@ th{background:var(--code-bg);font-weight:700}
 <p>임플라이드 오즈다. 플러시가 맞았을 때 상대에게서 61.11달러 이상을 더 받을 수 있으면 콜이 본전 이상이 된다. 상대의 남은 스택이 그보다 적거나, 세 번째 스페이드에 상대가 경계해 돈을 내지 않으면 근거가 약해진다.</p>
 </details>
 
+<details>
+<summary>4. 팟 100달러에 상대가 50달러를 베팅했다. 거트샷(아웃츠 4장)으로 턴 한 장만 보고 콜하려면, 맞은 뒤 얼마를 더 받아야 할까?</summary>
+<p>50 × (47 - 4) / 4 - 150 = 387.50달러다. 상대 베팅의 7.75배이고, 플러시 드로우(61.11달러)의 6배가 넘는다. 상대에게 그만큼 칩이 남아 있고 그 돈을 내줄 때만 콜이 본전이다.</p>
+</details>
+
 <h2>정리: 확률을 돈과 맞댄다</h2>
-<p>팟 오즈는 본전 승률을, 기대값은 평균 수익을, 임플라이드 오즈는 앞으로 들어올 돈까지 셈에 넣는다. 예시 핸드의 답은 "상대가 올인이면 콜, 아니면 맞은 뒤 61.11달러 이상을 더 받을 수 있을 때만 콜"이다. 그리고 그 계산은 아웃츠가 깨끗하다는 가정 위에 있다. 상대가 더 높은 드로우를 들었다면 맞을수록 잃는다. <a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-hand-combos/">3편</a>에서는 상대가 무엇을 들었을지 세는 방법인 콤보를 다룬다.</p>
+<p>팟 오즈는 본전 승률을, 기대값은 평균 수익을, 임플라이드 오즈는 앞으로 들어올 돈까지 셈에 넣는다. 예시 핸드의 답은 "상대가 올인이면 콜, 아니면 맞은 뒤 61.11달러 이상을 더 받을 수 있을 때만 콜"이다. 그리고 그 계산은 아웃츠가 깨끗하다는 가정 위에 있다. 상대가 더 높은 드로우를 들었다면 맞을수록 잃는다. <a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-hand-combos/">3편의 콤보 세기</a>에서는 상대가 무엇을 들었을지 세는 방법인 콤보를 다룬다.</p>
 <h2>포커 수학 시리즈</h2>
 <ol>
 <li><a href="https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/">포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙</a></li>
