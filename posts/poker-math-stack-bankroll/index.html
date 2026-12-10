@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d9488" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#18181b" media="(prefers-color-scheme: dark)">
+<title>스택과 자금 관리: SPR, 빅블라인드 기준 스택, 뱅크롤</title>
+<meta name="description" content="스택 대 팟 비율(SPR), 빅블라인드 기준 스택과 유효 스택, 파산 확률로 본 뱅크롤 관리를 T♠9♠ 예시 핸드와 이어서 정리하고 TypeScript로 직접 계산한 학습 노트입니다.">
+<link rel="canonical" href="https://sungrinhan.github.io/dev-notes/posts/poker-math-stack-bankroll/">
+<meta name="author" content="HanSungLin">
+<meta name="blog-source-sha256" content="d63de0e90a7854b4ed192f5e657db82fd8d18bb10943f3b6b1965a2dbaed3357">
+<meta name="blog-body-sha256" content="d14869648443ec62686ab9126cdf2dd55996432d4079f560422a03736d0b7d18">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:title" content="스택과 자금 관리: SPR, 빅블라인드 기준 스택, 뱅크롤">
+<meta property="og:description" content="스택 대 팟 비율(SPR), 빅블라인드 기준 스택과 유효 스택, 파산 확률로 본 뱅크롤 관리를 T♠9♠ 예시 핸드와 이어서 정리하고 TypeScript로 직접 계산한 학습 노트입니다.">
+<meta property="og:url" content="https://sungrinhan.github.io/dev-notes/posts/poker-math-stack-bankroll/">
+<meta property="og:image" content="https://sungrinhan.github.io/dev-notes/posts/poker-math-stack-bankroll/hero.webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="T♠9♠와 보드 K♠6♠2♦ 카드 그림, 그리고 윈레이트 5BB, 표준편차 100BB(100핸드당) 가정에서 파산 확률이 10 바이인 36.8%, 20 바이인 13.5%, 30 바이인 5.0%, 50 바이인 0.7%라는 막대 차트">
+<meta property="og:site_name" content="dev-notes">
+<meta property="article:published_time" content="2026-12-11">
+<meta property="article:author" content="HanSungLin">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="스택과 자금 관리: SPR, 빅블라인드 기준 스택, 뱅크롤">
+<meta name="twitter:description" content="스택 대 팟 비율(SPR), 빅블라인드 기준 스택과 유효 스택, 파산 확률로 본 뱅크롤 관리를 T♠9♠ 예시 핸드와 이어서 정리하고 TypeScript로 직접 계산한 학습 노트입니다.">
+<meta name="twitter:image" content="https://sungrinhan.github.io/dev-notes/posts/poker-math-stack-bankroll/hero.webp">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "스택과 자금 관리: SPR, 빅블라인드 기준 스택, 뱅크롤", "description": "스택 대 팟 비율(SPR), 빅블라인드 기준 스택과 유효 스택, 파산 확률로 본 뱅크롤 관리를 T♠9♠ 예시 핸드와 이어서 정리하고 TypeScript로 직접 계산한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/poker-math-stack-bankroll/hero.webp", "datePublished": "2026-12-11", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 1529, "keywords": "포커, 포커 수학, SPR, 스택, 뱅크롤", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/poker-math-stack-bankroll/"}}</script>
+<style>
+:root{--bg:#fafaf9;--surface:#fff;--text:#1c1917;--muted:#57534e;--soft:#78716c;--accent:#0f766e;--accent-soft:#ccfbf1;--accent-deep:#115e59;--border:#e7e5e4;--code-bg:#f5f5f4;--warn:#b91c1c;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04)}
+@media (prefers-color-scheme:dark){:root{--bg:#18181b;--surface:#27272a;--text:#fafafa;--muted:#a1a1aa;--soft:#92929c;--accent:#2dd4bf;--accent-soft:#134e4a;--accent-deep:#99f6e4;--border:#3f3f46;--code-bg:#1f1f23;--warn:#fca5a5;--shadow:0 1px 3px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.3)}}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.65;margin:0;font-size:17px;-webkit-font-smoothing:antialiased}
+article{max-width:740px;margin:0 auto;padding:3rem 1.5rem 5rem}
+:lang(ko){word-break:keep-all;overflow-wrap:break-word}
+:lang(ko) .kicker{letter-spacing:.02em}
+h1,h2,h3,.dek{text-wrap:balance}
+.kicker{font-family:ui-monospace,"SF Mono",Monaco,monospace;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 .85rem;font-weight:600}
+h1{font-size:clamp(2rem,5vw,2.85rem);line-height:1.12;letter-spacing:-.025em;margin:0 0 1.1rem;font-weight:800}
+.dek{color:var(--muted);font-size:clamp(1.05rem,2.5vw,1.2rem);line-height:1.5;margin:0 0 1.75rem;max-width:60ch}
+.byline{color:var(--soft);font-size:.875rem;font-family:ui-monospace,monospace;margin:0 0 2.5rem}
+.updated{color:var(--soft);font-size:.875rem;font-family:ui-monospace,monospace;margin:0 0 2.5rem}
+.byline + .updated{margin-top:-2rem}
+.byline strong{color:var(--text);font-weight:600}
+.hero{margin:0 0 2.5rem;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.hero img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover}
+h2{font-size:clamp(1.4rem,3vw,1.75rem);line-height:1.22;letter-spacing:-.015em;margin:3rem 0 1rem;font-weight:700;scroll-margin-top:1rem}
+h3{font-size:1.2rem;margin:2rem 0 .75rem;font-weight:700}
+p{margin:0 0 1.25rem}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--accent-deep)}
+code{font-family:ui-monospace,"SF Mono",Monaco,monospace;font-size:.9em;background:var(--code-bg);border:1px solid var(--border);padding:.1em .4em;border-radius:4px}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;overflow-x:auto;font-size:.875rem}
+pre code{background:none;border:none;padding:0}
+blockquote{border-left:3px solid var(--accent);padding:.4rem 0 .4rem 1.25rem;margin:0 0 1.5rem;color:var(--muted)}
+ul,ol{margin:0 0 1.25rem;padding-left:1.5rem}
+li{margin:.35rem 0}
+strong{font-weight:700;color:var(--text)}
+img{max-width:100%;height:auto}
+svg{max-width:100%;height:auto}
+figure{margin:0 0 1.75rem}
+figure svg{display:block;margin:0 auto}
+figcaption{color:var(--muted);font-size:.875rem;margin-top:.5rem}
+details{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.85rem 1.1rem;margin:0 0 .9rem;box-shadow:var(--shadow)}
+summary{cursor:pointer;font-weight:600;line-height:1.5}
+summary:hover{color:var(--accent-deep)}
+details[open]>summary{margin-bottom:.75rem;padding-bottom:.75rem;border-bottom:1px dashed var(--border)}
+details>:last-child{margin-bottom:0}
+.chart-muted{fill:#4b5563}
+@media (prefers-color-scheme:dark){.chart-muted{fill:#d1d5db}}
+.table-wrap{max-width:100%;overflow-x:auto;margin:0 0 1.5rem;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border:1px solid var(--border);padding:.5rem .75rem;text-align:left;vertical-align:top}
+th{background:var(--code-bg);font-weight:700}
+.post-footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);font-size:.875rem;color:var(--muted);font-family:ui-monospace,monospace;display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;justify-content:space-between}
+.post-footer a{color:var(--accent);text-decoration:none}
+::selection{background:var(--accent);color:var(--bg)}
+@media print{body{background:#fff;color:#000;font-size:11pt}article{max-width:none;padding:0 1rem}.hero{box-shadow:none}.table-wrap{overflow:visible}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<article>
+<header>
+<p class="kicker">포커 수학 시리즈 5편</p>
+<h1>스택과 자금 관리: SPR, 빅블라인드 기준 스택, 뱅크롤</h1>
+<p class="dek">스택 대 팟 비율(SPR), 빅블라인드 기준 스택과 유효 스택, 파산 확률로 본 뱅크롤 관리를 T♠9♠ 예시 핸드와 이어서 정리하고 TypeScript로 직접 계산한 학습 노트입니다.</p>
+<p class="byline"><strong>HanSungLin</strong> &middot; 2026-12-11 &middot; 읽는 데 7분</p>
+</header>
+<figure class="hero"><img src="hero.webp" alt="T♠9♠와 보드 K♠6♠2♦ 카드 그림, 그리고 윈레이트 5BB, 표준편차 100BB(100핸드당) 가정에서 파산 확률이 10 바이인 36.8%, 20 바이인 13.5%, 30 바이인 5.0%, 50 바이인 0.7%라는 막대 차트" width="1200" height="630" fetchpriority="high"></figure>
+<!--bs-body:start--><p>1~4편은 한 핸드 안의 계산이었다. 확률을 세고, 팟과 비교하고, 상대 범위를 세고, 블러프를 섞었다. 마지막 편은 한 핸드보다 큰 단위를 다룬다. 남은 칩이 팟에 비해 얼마나 깊은지, 스택을 어떤 단위로 셀지, 그리고 이 계산들을 수천 핸드 동안 이어가려면 자금이 얼마나 있어야 하는지다. 이 글은 유튜브 TryBluff 채널의 영상 <a href="https://www.youtube.com/watch?v=fnmBnDJOvLs">「All the Poker Math You Need Fits on One Page (13 Rules)」</a>의 규칙 11~13을 정리한 노트다.</p>
+<blockquote>
+<p><strong>핵심 요약</strong></p>
+<ul>
+<li>SPR(스택 대 팟 비율)은 플랍 시작 때의 유효 스택 / 팟이다. 유효 스택 1,000달러, 팟 100달러면 SPR 10이다. 팟 크기 베팅을 n번 하면 SPR (3^n - 1) / 2까지 올인이 되므로, 플랍·턴·리버 세 번이면 SPR 13까지 스택이 다 들어간다.</li>
+<li>스택은 달러가 아니라 빅블라인드(BB) 수로 센다. 블라인드 5/10에서 1,000달러는 100BB다. 실제로 걸 수 있는 건 두 사람 중 작은 스택인 유효 스택뿐이다.</li>
+<li>뱅크롤은 오래 버티기 위한 자금이다. 윈레이트 5BB/100핸드, 표준편차 100BB/100핸드를 가정하면 파산 확률은 20 바이인에서 13.5%, 30 바이인에서 5.0%, 50 바이인에서 0.7%다.</li>
+<li>이 파산 확률은 윈레이트를 정확히 안다는 가정 위의 값이다. 실제 윈레이트는 불확실하므로 계산보다 넉넉하게 잡아야 하고, 지는 플레이어에게는 어떤 뱅크롤도 충분하지 않다.</li>
+</ul>
+</blockquote>
+<h2>먼저 알아 둘 용어</h2>
+<p>게임 진행과 족보 같은 기본 용어는 1편의 용어 표에 있다. 이 글에 새로 나오는 용어는 다음과 같다.</p>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>스택</td>
+<td>한 사람이 테이블에 가지고 있는 칩</td>
+</tr>
+<tr>
+<td>유효 스택</td>
+<td>두 사람 중 작은 스택. 두 사람이 실제로 주고받을 수 있는 최대 금액이다</td>
+</tr>
+<tr>
+<td>블라인드</td>
+<td>카드를 받기 전에 정해진 두 사람이 의무로 내는 돈. 작은 쪽이 스몰 블라인드, 큰 쪽이 빅블라인드(BB)다. "블라인드 5/10"은 스몰 5달러, 빅 10달러라는 뜻이다</td>
+</tr>
+<tr>
+<td>윈레이트(BB/100)</td>
+<td>100핸드당 평균 몇 BB를 벌었는지로 나타낸 수익률. 1~4편의 "승률"(이길 확률, %)과는 다른 값이다</td>
+</tr>
+<tr>
+<td>바이인</td>
+<td>테이블에 앉을 때 가져가는 금액. 이 글에서는 100BB로 본다</td>
+</tr>
+<tr>
+<td>뱅크롤</td>
+<td>포커에만 쓰기로 따로 떼어 둔 전체 자금</td>
+</tr>
+<tr>
+<td>분산, 표준편차</td>
+<td>결과가 평균에서 얼마나 흔들리는지를 나타내는 값. 표준편차를 제곱하면 분산이다</td>
+</tr>
+<tr>
+<td>파산 확률</td>
+<td>앞으로 계속 친다고 할 때, 언젠가 한 번이라도 뱅크롤이 0이 되어 더 칠 수 없게 될 확률</td>
+</tr>
+</tbody>
+</table></div>
+<h2>규칙 11: 스택 대 팟 비율(SPR)</h2>
+<p>SPR(stack-to-pot ratio)은 플랍이 깔린 시점에 남은 유효 스택을 팟으로 나눈 값이다. 이 시리즈의 예시 핸드에서 플랍 팟이 100달러이고 두 사람 모두 1,000달러가 남았다면 SPR은 10이다.</p>
+<p>SPR이 알려 주는 것은 "이 팟에서 스택이 다 들어가려면 베팅이 얼마나 필요한가"다. 팟 크기 베팅과 콜이 한 번 오가면 팟은 3배가 된다. 팟을 P로 두면 플랍부터 각자 넣은 누적 금액은 P, 4P, 13P로 늘어난다. 그래서 팟 크기 베팅 n번으로 다 들어가는 SPR은 (3^n - 1) / 2다.</p>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
+<thead>
+<tr>
+<th>팟 크기 베팅 횟수</th>
+<th>다 들어가는 SPR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1번</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2번</td>
+<td>4</td>
+</tr>
+<tr>
+<td>3번 (플랍, 턴, 리버)</td>
+<td>13</td>
+</tr>
+</tbody>
+</table></div>
+<p>SPR 1이면 한 번의 팟 베팅이 곧 올인이다. 베팅 한 번에 스택이 다 들어가니, 흔히 이런 팟에서는 탑 페어로도 물러서기 어렵다고 본다. SPR 13을 넘으면 세 스트리트 내내 팟 크기로 베팅해도 칩이 남는다. 탑 페어 하나로 스택 전부를 걸려면 스트리트마다 큰 베팅이 오가야 하므로, 흔히 더 강한 핸드가 필요하다고 본다.</p>
+<p>SPR은 2편의 임플라이드 오즈와도 이어진다. 턴 한 장만 보는 플러시 드로우 콜이 본전이 되려면 맞았을 때 61.11달러를 더 받아야 했다. SPR은 플랍에서 재는 값이지만, 같은 비율을 스트리트마다 다시 잴 수 있다. 플랍 베팅을 콜한 뒤 팟은 200달러, 남은 스택은 950달러이고, 턴에서 다시 잰 스택 대 팟 비율은 4.75다. 받을 돈의 상한이 충분하다. 반대로 상대 스택이 플랍에서 150달러뿐이었다면 SPR 1.5이고, 50달러를 콜한 뒤 남은 돈은 100달러다. 맞았을 때 그 100달러를 모두 받는다면 턴 한 장 콜의 EV는 아웃츠 9장일 때 (9 × 250 - 38 × 50) / 47 = +7.45달러, 셋을 상대로 한 클린 아웃츠 8장일 때 (8 × 250 - 39 × 50) / 47 = +1.06달러다. 플러스이긴 하지만 여유가 거의 없다.</p>
+<h2>규칙 12: 빅블라인드 기준 스택</h2>
+<p>스택을 달러로 말하면 게임마다 비교할 수 없다. 블라인드 1/2의 200달러와 블라인드 5/10의 1,000달러는 금액이 다섯 배 차이지만, 둘 다 빅블라인드 100개다. 그래서 스택 깊이는 BB 수로 센다.</p>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
+<thead>
+<tr>
+<th>블라인드</th>
+<th>내 스택</th>
+<th>상대 스택</th>
+<th>유효 스택</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5/10</td>
+<td>1,000달러 = 100BB</td>
+<td>1,000달러 = 100BB</td>
+<td>100BB</td>
+</tr>
+<tr>
+<td>5/10</td>
+<td>1,000달러 = 100BB</td>
+<td>600달러 = 60BB</td>
+<td>60BB</td>
+</tr>
+</tbody>
+</table></div>
+<p>두 번째 줄이 유효 스택(effective stack)이다. 내가 1,000달러를 가졌어도 상대가 600달러뿐이면, 이 둘이 주고받을 수 있는 돈은 600달러까지다. SPR도 유효 스택으로 계산한다. 같은 핸드라도 상대가 누구냐에 따라 깊이가 달라지는 셈이다.</p>
+<p>BB 기준 스택은 4편의 계산과도 이어진다. 스택이 깊을수록 여러 스트리트에 걸쳐 베팅 크기를 고를 여지가 많고, 4편의 블러프 대 밸류 비율을 쓸 큰 베팅도 가능하다. 스택이 얕으면 선택지는 올인이나 폴드로 좁아진다.</p>
+<h2>규칙 13: 뱅크롤 관리</h2>
+<p>1~12의 계산이 맞아도 결과는 단기적으로 크게 흔들린다. 2편에서 +19.94달러짜리 콜도 65%는 진다. 뱅크롤 관리는 그 흔들림을 견딜 자금을 정하는 일이다.</p>
+<p>필요한 자금은 파산 확률(risk of ruin)로 따질 수 있다. 결과가 평균(윈레이트)과 분산을 가진 채 연속으로 움직인다고 보면(브라운 운동 근사), 뱅크롤이 0에 닿을 확률은 다음 식이 된다.</p>
+<blockquote>
+<p>파산 확률 ≈ exp(-2 × 윈레이트 × 뱅크롤 / 분산)</p>
+</blockquote>
+<p>윈레이트와 표준편차는 100핸드당 BB로, 뱅크롤은 BB로 센다(분산은 표준편차의 제곱). 아래는 윈레이트 5BB/100핸드, 표준편차 100BB/100핸드를 가정한 값이다. 1 바이인은 100BB로 본다. 이 두 가정은 계산을 위한 예시이고, 실제 값은 플레이어와 게임마다 다르다.</p>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
+<thead>
+<tr>
+<th>뱅크롤</th>
+<th>파산 확률</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 바이인 (1,000BB)</td>
+<td>36.8%</td>
+</tr>
+<tr>
+<td>20 바이인 (2,000BB)</td>
+<td>13.5%</td>
+</tr>
+<tr>
+<td>30 바이인 (3,000BB)</td>
+<td>5.0%</td>
+</tr>
+<tr>
+<td>50 바이인 (5,000BB)</td>
+<td>0.7%</td>
+</tr>
+</tbody>
+</table></div>
+<p>근사식을 그대로 믿지 않고 시뮬레이션으로도 확인했다. 100핸드마다 평균 5BB, 표준편차 100BB인 정규분포에서 결과를 뽑아 더하고, 뱅크롤이 0 이하가 되면 파산, 15,000BB에 닿으면 살아남은 것으로 쳤다. 시작 뱅크롤마다 10,000번씩 돌렸다.</p>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
+<thead>
+<tr>
+<th>뱅크롤</th>
+<th>근사식</th>
+<th>시뮬레이션</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 바이인</td>
+<td>36.8%</td>
+<td>34.1%</td>
+</tr>
+<tr>
+<td>20 바이인</td>
+<td>13.5%</td>
+<td>13.1%</td>
+</tr>
+<tr>
+<td>30 바이인</td>
+<td>5.0%</td>
+<td>4.4%</td>
+</tr>
+</tbody>
+</table></div>
+<p>시뮬레이션이 근사식보다 조금 낮다. 시뮬레이션은 100핸드마다만 잔고를 확인하므로, 그 사이에 0 아래로 내려갔다 올라오는 경우를 놓쳐 조금 낮게 나온다. 실제 게임은 매 핸드 잔고가 바뀌므로 근사식이 실제에 더 가깝다. 10,000회 시뮬레이션의 표본오차는 10 바이인에서 약 ±0.5%포인트, 20 바이인에서 약 ±0.3%포인트라서, 20 바이인의 0.4%포인트 차이는 오차 안이다. 크기와 감소 추세는 근사식과 같다. 계산 코드는 <a href="https://github.com/Sungrinhan/dev-notes/blob/main/code/pokerMath.ts">pokerMath.ts</a>에 있다.</p>
+<p>뱅크롤이 10 바이인씩 늘 때마다 파산 확률은 일정한 비율로 준다. 이 가정에서는 10 바이인마다 약 0.37배가 된다. 식이 지수 함수라서다.</p>
+<p>파산 확률 표를 읽을 때 주의할 점이 두 가지 있다.</p>
+<ul>
+<li><strong>윈레이트를 정확히 안다는 가정이다</strong>: 수천 핸드로 측정한 윈레이트는 오차가 크다. 표준편차가 100BB/100핸드라면 5,000핸드로 잰 윈레이트의 표준오차는 100 / √50 ≈ 14BB/100핸드로, 가정한 윈레이트 5BB보다 크다. 실제 윈레이트가 5BB보다 낮다면 파산 확률은 표보다 높다. 그래서 계산값보다 넉넉하게 잡는다.</li>
+<li><strong>지는 플레이어에게는 의미가 없다</strong>: 이 식은 윈레이트가 양수일 때만 쓴다. 윈레이트가 0 이하이면 식의 값이 1 이상이 되어 확률로 읽을 수 없고, 실제로는 충분히 오래 치면 파산 확률이 100%다. 뱅크롤 관리는 이기는 플레이어가 운 때문에 판에서 밀려나지 않게 하는 도구이지, 지는 플레이를 구하는 도구가 아니다.</li>
+</ul>
+<h2>스스로 점검</h2>
+<p>답을 먼저 떠올려 본 뒤 펼쳐 보자.</p>
+<details>
+<summary>1. 플랍 팟 60달러, 내 스택 400달러, 상대 스택 240달러다. SPR은?</summary>
+<p>유효 스택은 둘 중 작은 240달러이므로 240 / 60 = 4다. 팟 크기 베팅 두 번이면 스택이 다 들어가는 깊이다.</p>
+</details>
+
+<details>
+<summary>2. 블라인드 2/4에서 300달러를 가졌다. 몇 BB일까?</summary>
+<p>300 / 4 = 75BB다. 빅블라인드 기준으로 세면 다른 블라인드의 게임과 바로 비교할 수 있다.</p>
+</details>
+
+<details>
+<summary>3. 표의 파산 확률이 실제보다 낙관적일 수 있는 이유는?</summary>
+<p>윈레이트를 정확히 안다고 가정하기 때문이다. 실제로 측정한 윈레이트는 오차가 커서 진짜 윈레이트가 더 낮을 수 있고, 그러면 같은 뱅크롤의 파산 확률은 더 높아진다.</p>
+</details>
+
+<h2>정리: 13개 규칙을 한 장으로</h2>
+<p>다섯 편에 걸쳐 영상의 13개 규칙을 정리했다. 한 장으로 줄이면 다음과 같다. 규칙 이름은 영상 설명의 챕터 목록을 따랐고, 한 줄 요약과 값은 이 시리즈에서 정리하고 계산한 것이다.</p>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
+<thead>
+<tr>
+<th>규칙</th>
+<th>한 줄 요약</th>
+<th>예시 핸드의 값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 외워둘 확률</td>
+<td>포켓 페어 1/17, 플랍에서 셋 이상 11.8%</td>
+<td>수딧이 플러시 드로우 10.9%</td>
+</tr>
+<tr>
+<td>2. 에쿼티</td>
+<td>상대 핸드와 함께 센 내 몫</td>
+<td>탑 페어 상대 38.6%</td>
+</tr>
+<tr>
+<td>3. 아웃츠</td>
+<td>상대를 이기게 해 주는 카드만 센다</td>
+<td>스페이드 9장, 셋 상대 8장</td>
+</tr>
+<tr>
+<td>4. 2와 4의 법칙</td>
+<td>아웃츠 × 2(한 장), × 4(두 장)</td>
+<td>36%, 정확히 35.0%</td>
+</tr>
+<tr>
+<td>5. 팟 오즈</td>
+<td>콜 / (콜한 뒤 팟)</td>
+<td>25%</td>
+</tr>
+<tr>
+<td>6. 기대값</td>
+<td>이길 확률 × 받는 돈 - 질 확률 × 잃는 돈</td>
+<td>리버까지 +19.94달러</td>
+</tr>
+<tr>
+<td>7. 임플라이드 오즈</td>
+<td>맞은 뒤 더 받을 돈</td>
+<td>61.11달러 이상</td>
+</tr>
+<tr>
+<td>8. 콤보</td>
+<td>페어 6, 수딧 4, 오프수트 12</td>
+<td>셋 9, AK 12</td>
+</tr>
+<tr>
+<td>9. 손익분기 폴드율</td>
+<td>베팅 / (팟 + 베팅)</td>
+<td>1/2 팟 33.3%</td>
+</tr>
+<tr>
+<td>10. 블러프 대 밸류</td>
+<td>블러프 비율 = 베팅 / (팟 + 2 × 베팅)</td>
+<td>팟 베팅 1 : 2</td>
+</tr>
+<tr>
+<td>11. SPR</td>
+<td>유효 스택 / 플랍 팟</td>
+<td>10 (가정)</td>
+</tr>
+<tr>
+<td>12. BB 기준 스택</td>
+<td>스택 / 빅블라인드</td>
+<td>100BB (가정)</td>
+</tr>
+<tr>
+<td>13. 뱅크롤</td>
+<td>파산 확률로 자금 정하기</td>
+<td>30 바이인 5.0% (가정)</td>
+</tr>
+</tbody>
+</table></div>
+<p>영상 설명은 이 수학이 구구단보다 어렵지 않다고 쓴다. 정확한 에쿼티는 코드로 전부 깔아 봐야 했지만, 테이블에서 쓰는 어림셈은 뱅크롤의 지수식을 빼면 실제로 모두 곱셈과 나눗셈이었다. 어려운 건 계산이 아니라 계산의 전제를 지키는 것이었다. 아웃츠가 정말 깨끗한지, 지금 콜로 몇 장을 볼 수 있는지, 상대가 정말 그 핸드인지, 윈레이트를 정말 아는지. 시리즈 내내 같은 숫자가 상대 핸드와 스택에 따라 바뀌는 것을 봤다.</p>
+<h2>포커 수학 시리즈</h2>
+<ol>
+<li>포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙</li>
+<li>콜할까 폴드할까: 팟 오즈, 기대값, 임플라이드 오즈</li>
+<li>상대 핸드 범위 세기: 콤보</li>
+<li>블러프의 수학: 손익분기 폴드율과 블러프 대 밸류 비율</li>
+<li>스택과 자금 관리: SPR, 빅블라인드 기준 스택, 뱅크롤 (이 글)</li>
+</ol>
+<hr>
+<p><strong>글쓴이 HanSungLin</strong> · TypeScript·Node.js 백엔드 개발자입니다. 편집 원칙은 <a href="https://sungrinhan.github.io/dev-notes/about/">소개 페이지</a>에 있고, 틀린 내용은 <a href="https://github.com/Sungrinhan/dev-notes/issues">GitHub 이슈</a>로 알려 주세요. 다른 글은 <a href="https://sungrinhan.github.io/dev-notes/">dev-notes 글 목록</a>에서 볼 수 있습니다. 이 글은 TryBluff 채널 유튜브 영상의 설명과 챕터 목록을 바탕으로 정리한 노트입니다. 예시 플랍(K♠6♠2♦)과 그 뒤의 진행은 계산을 위해 정한 것입니다. 주요 수치는 직접 실행한 TypeScript 코드(Node.js 24)로 계산했고, 나머지는 본문에 식을 적은 손계산입니다. 학습용 정리이며 어떤 전략도 수익을 보장하지 않습니다.</p><!--bs-body:end-->
+<footer class="post-footer"><span><a href="https://sungrinhan.github.io" data-bs-generated="1">dev-notes</a>에 게시</span><span>2026-12-11 &middot; HanSungLin</span></footer>
+</article>
+</body>
+</html>

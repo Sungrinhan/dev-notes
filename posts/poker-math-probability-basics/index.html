@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d9488" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#18181b" media="(prefers-color-scheme: dark)">
+<title>포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙</title>
+<meta name="description" content="T♠9♠ 플러시 드로우 한 핸드로 포커의 기본 확률, 에쿼티, 아웃츠와 클린 아웃츠, 2와 4의 법칙을 정리하고 TypeScript로 정확한 값을 계산해 어림셈과 비교한 학습 노트입니다.">
+<link rel="canonical" href="https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/">
+<meta name="author" content="HanSungLin">
+<meta name="blog-source-sha256" content="65b7ece446bf92236e367e9a5ad3825a3742de29384732d3c8e3305c8479dc66">
+<meta name="blog-body-sha256" content="f3b7e50b6f2ddbd3d79b5693ad1eaa6041fa231d788536baef64224c1c7ab87e">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:title" content="포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙">
+<meta property="og:description" content="T♠9♠ 플러시 드로우 한 핸드로 포커의 기본 확률, 에쿼티, 아웃츠와 클린 아웃츠, 2와 4의 법칙을 정리하고 TypeScript로 정확한 값을 계산해 어림셈과 비교한 학습 노트입니다.">
+<meta property="og:url" content="https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/">
+<meta property="og:image" content="https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/hero.webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="T♠9♠와 보드 K♠6♠2♦ 카드 그림, 그리고 아웃츠 9장일 때 리버까지 완성 확률이 2와 4의 법칙으로 36%, 정확한 값으로 35.0%라는 막대 비교">
+<meta property="og:site_name" content="dev-notes">
+<meta property="article:published_time" content="2026-12-11">
+<meta property="article:author" content="HanSungLin">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙">
+<meta name="twitter:description" content="T♠9♠ 플러시 드로우 한 핸드로 포커의 기본 확률, 에쿼티, 아웃츠와 클린 아웃츠, 2와 4의 법칙을 정리하고 TypeScript로 정확한 값을 계산해 어림셈과 비교한 학습 노트입니다.">
+<meta name="twitter:image" content="https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/hero.webp">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙", "description": "T♠9♠ 플러시 드로우 한 핸드로 포커의 기본 확률, 에쿼티, 아웃츠와 클린 아웃츠, 2와 4의 법칙을 정리하고 TypeScript로 정확한 값을 계산해 어림셈과 비교한 학습 노트입니다.", "image": "https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/hero.webp", "datePublished": "2026-12-11", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "HanSungLin"}, "wordCount": 1767, "keywords": "포커, 포커 수학, 에쿼티, 아웃츠, 확률", "inLanguage": "ko", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sungrinhan.github.io/dev-notes/posts/poker-math-probability-basics/"}}</script>
+<style>
+:root{--bg:#fafaf9;--surface:#fff;--text:#1c1917;--muted:#57534e;--soft:#78716c;--accent:#0f766e;--accent-soft:#ccfbf1;--accent-deep:#115e59;--border:#e7e5e4;--code-bg:#f5f5f4;--warn:#b91c1c;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04)}
+@media (prefers-color-scheme:dark){:root{--bg:#18181b;--surface:#27272a;--text:#fafafa;--muted:#a1a1aa;--soft:#92929c;--accent:#2dd4bf;--accent-soft:#134e4a;--accent-deep:#99f6e4;--border:#3f3f46;--code-bg:#1f1f23;--warn:#fca5a5;--shadow:0 1px 3px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.3)}}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.65;margin:0;font-size:17px;-webkit-font-smoothing:antialiased}
+article{max-width:740px;margin:0 auto;padding:3rem 1.5rem 5rem}
+:lang(ko){word-break:keep-all;overflow-wrap:break-word}
+:lang(ko) .kicker{letter-spacing:.02em}
+h1,h2,h3,.dek{text-wrap:balance}
+.kicker{font-family:ui-monospace,"SF Mono",Monaco,monospace;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 .85rem;font-weight:600}
+h1{font-size:clamp(2rem,5vw,2.85rem);line-height:1.12;letter-spacing:-.025em;margin:0 0 1.1rem;font-weight:800}
+.dek{color:var(--muted);font-size:clamp(1.05rem,2.5vw,1.2rem);line-height:1.5;margin:0 0 1.75rem;max-width:60ch}
+.byline{color:var(--soft);font-size:.875rem;font-family:ui-monospace,monospace;margin:0 0 2.5rem}
+.updated{color:var(--soft);font-size:.875rem;font-family:ui-monospace,monospace;margin:0 0 2.5rem}
+.byline + .updated{margin-top:-2rem}
+.byline strong{color:var(--text);font-weight:600}
+.hero{margin:0 0 2.5rem;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.hero img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover}
+h2{font-size:clamp(1.4rem,3vw,1.75rem);line-height:1.22;letter-spacing:-.015em;margin:3rem 0 1rem;font-weight:700;scroll-margin-top:1rem}
+h3{font-size:1.2rem;margin:2rem 0 .75rem;font-weight:700}
+p{margin:0 0 1.25rem}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--accent-deep)}
+code{font-family:ui-monospace,"SF Mono",Monaco,monospace;font-size:.9em;background:var(--code-bg);border:1px solid var(--border);padding:.1em .4em;border-radius:4px}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;overflow-x:auto;font-size:.875rem}
+pre code{background:none;border:none;padding:0}
+blockquote{border-left:3px solid var(--accent);padding:.4rem 0 .4rem 1.25rem;margin:0 0 1.5rem;color:var(--muted)}
+ul,ol{margin:0 0 1.25rem;padding-left:1.5rem}
+li{margin:.35rem 0}
+strong{font-weight:700;color:var(--text)}
+img{max-width:100%;height:auto}
+svg{max-width:100%;height:auto}
+figure{margin:0 0 1.75rem}
+figure svg{display:block;margin:0 auto}
+figcaption{color:var(--muted);font-size:.875rem;margin-top:.5rem}
+details{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.85rem 1.1rem;margin:0 0 .9rem;box-shadow:var(--shadow)}
+summary{cursor:pointer;font-weight:600;line-height:1.5}
+summary:hover{color:var(--accent-deep)}
+details[open]>summary{margin-bottom:.75rem;padding-bottom:.75rem;border-bottom:1px dashed var(--border)}
+details>:last-child{margin-bottom:0}
+.chart-muted{fill:#4b5563}
+@media (prefers-color-scheme:dark){.chart-muted{fill:#d1d5db}}
+.table-wrap{max-width:100%;overflow-x:auto;margin:0 0 1.5rem;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border:1px solid var(--border);padding:.5rem .75rem;text-align:left;vertical-align:top}
+th{background:var(--code-bg);font-weight:700}
+.post-footer{margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);font-size:.875rem;color:var(--muted);font-family:ui-monospace,monospace;display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;justify-content:space-between}
+.post-footer a{color:var(--accent);text-decoration:none}
+::selection{background:var(--accent);color:var(--bg)}
+@media print{body{background:#fff;color:#000;font-size:11pt}article{max-width:none;padding:0 1rem}.hero{box-shadow:none}.table-wrap{overflow:visible}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<article>
+<header>
+<p class="kicker">포커 수학 시리즈 1편</p>
+<h1>포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙</h1>
+<p class="dek">T♠9♠ 플러시 드로우 한 핸드로 포커의 기본 확률, 에쿼티, 아웃츠와 클린 아웃츠, 2와 4의 법칙을 정리하고 TypeScript로 정확한 값을 계산해 어림셈과 비교한 학습 노트입니다.</p>
+<p class="byline"><strong>HanSungLin</strong> &middot; 2026-12-11 &middot; 읽는 데 8분</p>
+</header>
+<figure class="hero"><img src="hero.webp" alt="T♠9♠와 보드 K♠6♠2♦ 카드 그림, 그리고 아웃츠 9장일 때 리버까지 완성 확률이 2와 4의 법칙으로 36%, 정확한 값으로 35.0%라는 막대 비교" width="1200" height="630" fetchpriority="high"></figure>
+<!--bs-body:start--><p>포커 수학은 이름부터 어렵게 들린다. 팟 오즈, 에쿼티, 임플라이드 오즈, 콤보 같은 말이 쏟아진다. 유튜브 TryBluff 채널의 영상 <a href="https://www.youtube.com/watch?v=fnmBnDJOvLs">「All the Poker Math You Need Fits on One Page (13 Rules)」</a>의 설명은 이 수학이 구구단보다 어렵지 않다고 쓰고, 핸드 하나를 예로 규칙 13개를 정리한다고 소개한다. 이 시리즈는 그 13개를 다섯 편으로 묶어 정리한 노트다. 1편은 판단의 재료가 되는 확률을 다룬다: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙.</p>
+<blockquote>
+<p><strong>핵심 요약</strong></p>
+<ul>
+<li>외워둘 기본 확률은 몇 개면 충분하다. 포켓 페어는 5.9%(1/17), 수딧은 23.5%, 포켓 페어가 플랍에서 셋 이상이 될 확률은 11.8%다.</li>
+<li>에쿼티는 지금 카드를 그대로 다 깔았을 때 팟에서 내 몫이다. T♠9♠는 보드 K♠6♠2♦에서 탑 페어 K♥Q♣를 상대로 리버까지 38.6%를 갖는다.</li>
+<li>아웃츠는 내 핸드를 이기는 핸드로 만들어 주는 남은 카드다. 상대 핸드에 따라 같은 스페이드도 아웃츠가 아닐 수 있다. 그래서 상대의 핸드까지 완성시키지 않는 카드만 세는 클린 아웃츠를 따로 본다.</li>
+<li>2와 4의 법칙은 아웃츠에 2를 곱하면 다음 한 장, 4를 곱하면 리버까지의 대략적인 확률이다. 아웃츠 9장이면 36%로, 정확한 값 35.0%와 1%포인트 차이다. 아웃츠가 8장을 넘으면 4배 값이 눈에 띄게 부풀기 시작한다.</li>
+</ul>
+</blockquote>
+<h2>먼저 알아 둘 용어</h2>
+<p>이 시리즈는 텍사스 홀덤을 기준으로 한다. 포커를 처음 본다면 아래 용어만 알아도 따라올 수 있다. 2~5편은 각 편에 새로 나오는 용어를 따로 정리한다.</p>
+<h3>게임 진행</h3>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>텍사스 홀덤</td>
+<td>각자 카드 2장을 받고, 가운데 깔리는 공용 카드 5장과 합쳐 가장 좋은 5장으로 겨루는 포커</td>
+</tr>
+<tr>
+<td>손패</td>
+<td>나만 보는 카드 2장. 이 시리즈에서는 T♠9♠다(T는 10, ♠는 스페이드 무늬)</td>
+</tr>
+<tr>
+<td>보드</td>
+<td>모두가 함께 쓰는 공용 카드</td>
+</tr>
+<tr>
+<td>플랍, 턴, 리버</td>
+<td>공용 카드가 깔리는 세 단계. 플랍에 3장, 턴에 1장, 리버에 1장이 깔린다. 각 단계를 스트리트라고도 부른다</td>
+</tr>
+<tr>
+<td>팟</td>
+<td>그 판에 걸린 돈 전체. 이기면 팟을 가져간다</td>
+</tr>
+<tr>
+<td>베팅, 콜, 폴드</td>
+<td>돈을 거는 것, 상대가 건 만큼 따라 내는 것, 포기하고 카드를 버리는 것</td>
+</tr>
+<tr>
+<td>체크</td>
+<td>앞에서 아무도 걸지 않았을 때, 돈을 걸지 않고 차례를 넘기는 것. 상대가 이미 걸었다면 콜, 레이즈, 폴드 중에서만 고를 수 있다</td>
+</tr>
+<tr>
+<td>레이즈, 올인</td>
+<td>상대의 베팅에 금액을 더 올려 거는 것, 가진 칩을 전부 거는 것</td>
+</tr>
+<tr>
+<td>쇼다운</td>
+<td>마지막 베팅이 끝난 뒤 카드를 공개해 승자를 정하는 것</td>
+</tr>
+</tbody>
+</table></div>
+<h3>핸드와 족보</h3>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>족보 순서</td>
+<td>낮은 것부터 하이 카드(노 페어) &lt; 원 페어 &lt; 투 페어 &lt; 트리플 &lt; 스트레이트 &lt; 플러시 &lt; 풀하우스 &lt; 포카드 &lt; 스트레이트 플러시</td>
+</tr>
+<tr>
+<td>원 페어, 투 페어</td>
+<td>같은 숫자 두 장이 한 쌍, 두 쌍 있는 것</td>
+</tr>
+<tr>
+<td>트리플, 포카드</td>
+<td>같은 숫자 3장, 같은 숫자 4장</td>
+</tr>
+<tr>
+<td>풀하우스</td>
+<td>트리플과 원 페어를 함께 가진 5장. 예: 6-6-6-2-2</td>
+</tr>
+<tr>
+<td>플러시</td>
+<td>같은 무늬 5장. 예시에서는 스페이드 5장. 플러시끼리는 가장 높은 카드부터 차례로 비교하고, "A 하이 플러시"는 A가 가장 높은 카드인 플러시다</td>
+</tr>
+<tr>
+<td>스트레이트</td>
+<td>숫자가 이어진 5장. 예: 6-7-8-9-T. A는 A-2-3-4-5와 T-J-Q-K-A 양쪽 끝에 쓸 수 있다</td>
+</tr>
+<tr>
+<td>포켓 페어</td>
+<td>손패 2장이 같은 숫자인 것. 예: 6♥6♣</td>
+</tr>
+<tr>
+<td>수딧, 오프수트</td>
+<td>손패 2장의 무늬가 같은 것, 다른 것</td>
+</tr>
+<tr>
+<td>셋</td>
+<td>포켓 페어에 보드의 같은 숫자 한 장을 더해 만든 트리플</td>
+</tr>
+<tr>
+<td>탑 페어</td>
+<td>손패 한 장이 보드에서 가장 높은 카드와 짝을 이룬 원 페어. 이 시리즈의 보드 K♠6♠2♦에서는 K 페어</td>
+</tr>
+<tr>
+<td>드로우</td>
+<td>한두 장이 더 오면 완성되는 미완성 핸드. T♠9♠는 보드의 K♠6♠와 합쳐 스페이드가 4장이라 플러시 드로우다. 네 장이 이어져 양쪽 끝 어느 숫자가 와도 스트레이트가 되는 것(예: 7-8-9-T)은 오픈엔드 스트레이트 드로우라고 한다</td>
+</tr>
+<tr>
+<td>런아웃</td>
+<td>아직 깔리지 않은 턴과 리버가 실제로 깔리는 조합 하나</td>
+</tr>
+</tbody>
+</table></div>
+<p>이 글에서 새로 다루는 에쿼티, 아웃츠, 2와 4의 법칙은 아래에서 차례로 설명한다.</p>
+<h2>시리즈의 예시 핸드</h2>
+<p>영상 설명의 예시 핸드는 이렇다. 내 손패는 T♠9♠이고, 플랍에 스페이드가 두 장 더 깔린다. 팟은 100달러이고 상대가 50달러를 베팅한다. 콜할까, 폴드할까?</p>
+<p>영상 설명에는 플랍의 정확한 카드가 없어서, 이 시리즈에서는 플랍을 <strong>K♠6♠2♦</strong>로 정해 계산한다. 이렇게 하면 스트레이트 드로우 없이 플러시 드로우만 남아 계산이 깔끔하다. 에쿼티는 남은 카드를 전부 깔아 보는 방식으로, 나머지 확률은 조합 공식으로 TypeScript 코드에서 계산했다. 전체 코드는 <a href="https://github.com/Sungrinhan/dev-notes/blob/main/code/pokerMath.ts">pokerMath.ts</a>에 있고 <code>node pokerMath.ts</code>로 실행할 수 있다.</p>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
+<thead>
+<tr>
+<th>상황</th>
+<th>값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>내 손패</td>
+<td>T♠9♠</td>
+</tr>
+<tr>
+<td>보드(플랍)</td>
+<td>K♠6♠2♦</td>
+</tr>
+<tr>
+<td>팟</td>
+<td>100달러</td>
+</tr>
+<tr>
+<td>상대 베팅</td>
+<td>50달러</td>
+</tr>
+<tr>
+<td>내가 모르는 카드</td>
+<td>52 - 2(손패) - 3(플랍) = 47장</td>
+</tr>
+</tbody>
+</table></div>
+<h2>규칙 1: 외워둘 확률</h2>
+<p>테이블에서 매번 계산할 필요가 없는 확률이 있다. 시작 카드와 플랍에 관한 것들이다. 아래는 조합 수로 계산한 값이다.</p>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
+<thead>
+<tr>
+<th>사건</th>
+<th>확률</th>
+<th>계산</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>포켓 페어를 받는다</td>
+<td>5.9% (1/17)</td>
+<td>첫 장과 같은 숫자가 남은 51장 중 3장</td>
+</tr>
+<tr>
+<td>수딧을 받는다</td>
+<td>23.5%</td>
+<td>첫 장과 같은 무늬가 남은 51장 중 12장</td>
+</tr>
+<tr>
+<td>특정 페어(예: AA)를 받는다</td>
+<td>0.45% (1/221)</td>
+<td>6 / C(52, 2)</td>
+</tr>
+<tr>
+<td>포켓 페어가 플랍에서 셋 이상이 된다</td>
+<td>11.8%</td>
+<td>1 - C(48, 3) / C(50, 3)</td>
+</tr>
+<tr>
+<td>수딧이 플랍에서 플러시 드로우가 된다</td>
+<td>10.9%</td>
+<td>같은 무늬 정확히 2장</td>
+</tr>
+<tr>
+<td>수딧이 플랍에서 플러시를 완성한다</td>
+<td>0.8%</td>
+<td>같은 무늬 3장</td>
+</tr>
+</tbody>
+</table></div>
+<p>이 표에서 기억할 만한 감각은 두 가지다. 포켓 페어로 셋을 맞추는 건 대략 여덟 번에 한 번이고, 수딧 카드가 플랍에서 바로 플러시가 되는 일은 거의 없다. 수딧의 가치는 대부분 플러시 드로우에서 나온다. 예시 핸드의 T♠9♠도 그 10.9%에 들어간 경우다.</p>
+<h2>규칙 2: 에쿼티</h2>
+<p>에쿼티(equity)는 지금 상태에서 남은 카드를 끝까지 깔았을 때 내가 팟을 가져갈 몫이다. 승률과 거의 같은 말이지만, 비기면 팟을 나누므로 무승부를 반으로 쳐서 더한다.</p>
+<p>에쿼티는 내 카드만으로 정해지지 않는다. 상대가 무엇을 들었는지에 따라 달라진다. 같은 T♠9♠를 상대 핸드 세 가지와 붙여 남은 턴과 리버를 모두 깔아 봤다. 상대 카드 두 장도 덱에서 빠지므로 남은 카드는 45장이고, 리버까지의 경우의 수는 C(45, 2) = 990가지다.</p>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
+<thead>
+<tr>
+<th>상대 핸드</th>
+<th>턴에서 앞설 확률</th>
+<th>리버까지 에쿼티</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K♥Q♣ (탑 페어)</td>
+<td>20.0%</td>
+<td>38.6%</td>
+</tr>
+<tr>
+<td>6♥6♣ (셋)</td>
+<td>17.8%</td>
+<td>26.5%</td>
+</tr>
+<tr>
+<td>A♠Q♠ (더 높은 플러시 드로우)</td>
+<td>13.3%</td>
+<td>18.3%</td>
+</tr>
+</tbody>
+</table></div>
+<p>같은 핸드인데 에쿼티가 38.6%에서 18.3%까지 벌어진다. 990가지 런아웃(턴과 리버 조합)을 경우별로 나눠 보면 이유가 보인다.</p>
+<ul>
+<li><strong>K♥Q♣(탑 페어)</strong>: 스페이드가 한 장 이상 나오는 360가지 중 352가지에서 이긴다. 나머지 8가지는 Q♠나 2♠와 함께 보드가 페어가 되어 상대가 풀하우스를 만드는 경우다. 여기에 7과 8, 또는 Q와 J가 이어 나와 스트레이트가 되는 15가지, T나 9가 나와 투 페어나 트리플이 되는 15가지가 더해져 382 / 990 = 38.6%다.</li>
+<li><strong>6♥6♣(셋)</strong>: 스페이드가 나와도 보드가 페어가 되면 상대가 풀하우스를 만든다. 그래서 262 / 990 = 26.5%로 떨어진다.</li>
+<li><strong>A♠Q♠(더 높은 플러시 드로우)</strong>: 스페이드가 나오면 대개 상대가 더 높은 플러시를 만든다. 남는 것은 T나 9로 페어 이상을 만드는 162가지와 스트레이트 19가지(7♠8♠ 스트레이트 플러시 포함)로, 181 / 990 = 18.3%다.</li>
+</ul>
+<h2>규칙 3: 아웃츠와 클린 아웃츠</h2>
+<p>아웃츠(outs)는 나오면 내 핸드가 이기는 핸드가 되는 남은 카드다. T♠9♠에 K♠6♠가 깔렸으니 남은 스페이드는 13 - 4 = 9장이다. 이 9장이 플러시 아웃츠다.</p>
+<p>하지만 위 표가 보여 주듯 9장이 늘 9장으로 일하지는 않는다. 상대의 핸드까지 좋게 만드는 카드는 아웃츠로 셀 수 없다. 이렇게 걸러 내고 남은 카드를 클린 아웃츠라고 한다.</p>
+<ul>
+<li><strong>상대가 6♥6♣(셋)일 때</strong>: 2♠가 나오면 내 플러시가 완성되지만 보드에 2가 두 장이 돼 상대는 6 풀하우스가 된다. 클린 아웃츠는 8장이다. 턴에서 앞설 확률 17.8%는 정확히 8 / 45다.</li>
+<li><strong>상대가 A♠Q♠일 때</strong>: 스페이드가 나오면 상대가 A 하이 플러시를 만든다. 플러시 아웃츠는 0장이고, 남는 아웃츠는 T와 9 여섯 장(6 / 45 = 13.3%)뿐이다.</li>
+</ul>
+<p>그래서 아웃츠를 셀 때는 "무엇이 나오면 내가 좋아지나"가 아니라 "무엇이 나오면 상대를 이기나"를 물어야 한다. 상대의 핸드를 모르니 실전에서는 상대가 가질 법한 핸드 범위를 떠올리고, 그 범위에서 의심스러운 아웃츠를 깎는다. 범위를 세는 방법은 3편의 콤보에서 다룬다.</p>
+<h2>규칙 4: 2와 4의 법칙</h2>
+<p>테이블에서 조합 계산을 할 수는 없다. 2와 4의 법칙은 아웃츠로 확률을 어림하는 방법이다.</p>
+<ul>
+<li>다음 한 장(턴 또는 리버)에 맞출 확률 ≈ 아웃츠 × 2 (%)</li>
+<li>플랍에서 리버까지 두 장 안에 맞출 확률 ≈ 아웃츠 × 4 (%)</li>
+</ul>
+<p>정확한 값과 비교해 봤다. 내가 모르는 카드 47장을 기준으로 한다.</p>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0"><table>
+<thead>
+<tr>
+<th>아웃츠</th>
+<th>한 장 정확</th>
+<th>×2</th>
+<th>리버까지 정확</th>
+<th>×4</th>
+<th>×4, 8장 초과분만큼 빼기</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>4.3%</td>
+<td>4%</td>
+<td>8.4%</td>
+<td>8%</td>
+<td>8%</td>
+</tr>
+<tr>
+<td>4</td>
+<td>8.5%</td>
+<td>8%</td>
+<td>16.5%</td>
+<td>16%</td>
+<td>16%</td>
+</tr>
+<tr>
+<td>8</td>
+<td>17.0%</td>
+<td>16%</td>
+<td>31.5%</td>
+<td>32%</td>
+<td>32%</td>
+</tr>
+<tr>
+<td>9</td>
+<td>19.1%</td>
+<td>18%</td>
+<td>35.0%</td>
+<td>36%</td>
+<td>35%</td>
+</tr>
+<tr>
+<td>12</td>
+<td>25.5%</td>
+<td>24%</td>
+<td>45.0%</td>
+<td>48%</td>
+<td>44%</td>
+</tr>
+<tr>
+<td>15</td>
+<td>31.9%</td>
+<td>30%</td>
+<td>54.1%</td>
+<td>60%</td>
+<td>53%</td>
+</tr>
+</tbody>
+</table></div>
+<p>아웃츠가 8장 이하이면 두 어림셈 모두 정확한 값과 1%포인트 안팎이다. ×2는 아웃츠가 많을수록 조금 낮게 어림한다(15아웃 30% 대 31.9%). 문제는 아웃츠가 많을 때의 4배다. 플러시 드로우에 스트레이트 드로우까지 겹친 15아웃이면 60%로 어림되지만 실제는 54.1%다. 두 번째 카드에서 맞을 확률이 첫 카드에서 이미 맞은 경우와 겹치는데, 4배는 그 겹침을 빼지 않기 때문이다.</p>
+<p>표의 마지막 열은 8장을 넘는 아웃츠마다 1%포인트를 빼는 보정이다. 8장 이하에서는 ×4를 그대로 쓴다. 15아웃에서 60%를 53%로 끌어내려 정확한 값과 1%포인트 차이가 된다. 계산 결과로 보면 아웃츠가 9장 이상이면 이 보정을 쓰는 편이 낫다.</p>
+<p>예시 핸드에 적용하면 플러시 아웃츠 9장은 턴에서 약 18%, 리버까지 약 36%다. 다만 ×4 값을 한 번의 콜 판단에 그대로 쓸 수 있는 건, 리버까지 추가 베팅 없이 두 장을 다 볼 수 있을 때(예: 콜하면 올인이 될 때)뿐이다. 이 숫자가 콜할지 정하는 재료가 된다. 다음 편에서 이 숫자를 팟 크기와 비교한다.</p>
+<h2>스스로 점검</h2>
+<p>답을 먼저 떠올려 본 뒤 펼쳐 보자.</p>
+<details>
+<summary>1. 플랍에서 오픈엔드 스트레이트 드로우(아웃츠 8장)를 들었다. 리버까지 완성될 확률을 2와 4의 법칙으로 어림하면?</summary>
+<p>8 × 4 = 32%다. 정확한 값은 31.5%로 거의 같다. 아웃츠가 8장 이하이면 보정 없이 4배만 써도 된다.</p>
+</details>
+
+<details>
+<summary>2. 내 플러시 드로우의 스페이드 9장이 클린 아웃츠가 아닐 수 있는 경우를 두 가지 들어 보자.</summary>
+<p>상대가 셋이라 보드를 페어로 만드는 스페이드가 상대에게 풀하우스를 주는 경우, 그리고 상대가 더 높은 플러시 드로우를 들고 있어 스페이드가 나오면 상대가 더 높은 플러시를 만드는 경우다.</p>
+</details>
+
+<details>
+<summary>3. 아웃츠 15장에서 ×4 값과 정확한 값의 차이가 큰 이유는 무엇일까?</summary>
+<p>턴과 리버 두 장 모두 아웃츠가 나오는 경우를 4배가 두 번 세기 때문이다. 아웃츠가 많을수록 이 겹침이 커져 4배가 부풀고, 8장을 넘는 아웃츠마다 1%포인트를 빼면 정확한 값에 가까워진다.</p>
+</details>
+
+<h2>정리: 확률은 상대 핸드와 같이 센다</h2>
+<p>외워둘 확률 몇 개로 시작 카드와 플랍의 감을 잡고, 아웃츠를 세서 2와 4의 법칙으로 완성 확률을 어림한다. 다만 그 확률은 내가 이길 확률이 아니라 내 핸드가 완성될 확률이다. 같은 T♠9♠가 상대에 따라 38.6%에서 18.3%까지 움직인 것처럼, 에쿼티는 상대 핸드와 함께 셀 때만 의미가 있다. 다음 편에서는 이 확률을 팟 오즈, 기대값, 임플라이드 오즈와 맞대어 콜할지 정한다.</p>
+<h2>포커 수학 시리즈</h2>
+<ol>
+<li>포커 확률 기초: 외워둘 확률, 에쿼티, 아웃츠, 2와 4의 법칙 (이 글)</li>
+<li>콜할까 폴드할까: 팟 오즈, 기대값, 임플라이드 오즈</li>
+<li>상대 핸드 범위 세기: 콤보</li>
+<li>블러프의 수학: 손익분기 폴드율과 블러프 대 밸류 비율</li>
+<li>스택과 자금 관리: SPR, 빅블라인드 기준 스택, 뱅크롤</li>
+</ol>
+<hr>
+<p><strong>글쓴이 HanSungLin</strong> · TypeScript·Node.js 백엔드 개발자입니다. 편집 원칙은 <a href="https://sungrinhan.github.io/dev-notes/about/">소개 페이지</a>에 있고, 틀린 내용은 <a href="https://github.com/Sungrinhan/dev-notes/issues">GitHub 이슈</a>로 알려 주세요. 다른 글은 <a href="https://sungrinhan.github.io/dev-notes/">dev-notes 글 목록</a>에서 볼 수 있습니다. 이 글은 TryBluff 채널 유튜브 영상의 설명과 챕터 목록을 바탕으로 정리한 노트입니다. 예시 플랍(K♠6♠2♦)과 그 뒤의 진행은 계산을 위해 정한 것입니다. 주요 수치는 직접 실행한 TypeScript 코드(Node.js 24)로 계산했고, 나머지는 본문에 식을 적은 손계산입니다. 학습용 정리이며 어떤 전략도 수익을 보장하지 않습니다.</p><!--bs-body:end-->
+<footer class="post-footer"><span><a href="https://sungrinhan.github.io" data-bs-generated="1">dev-notes</a>에 게시</span><span>2026-12-11 &middot; HanSungLin</span></footer>
+</article>
+</body>
+</html>
